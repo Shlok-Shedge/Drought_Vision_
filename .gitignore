@@ -1,0 +1,22 @@
+# Python / Streamlit caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.streamlit/secrets.toml
+
+# Local virtual environments & OS junk
+.venv/
+venv/
+.DS_Store
+Thumbs.db
+
+# Reference sample files from external group (do not push to repo)
+ThermoScope_PBL_Report_Revised.docx
+ThermoScope_Poster.pdf
+
+# Temporary preview renders
+*_preview.png
+_poster_src.html
+_onepage_src.html
+_*.png

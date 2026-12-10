@@ -1,0 +1,7 @@
+model,granularity,modality,accuracy_pct,acc_ci95,f1_severe,f1_ci95,roc_auc,auc_ci95,pr_auc,far_canal_pct,spearman_rho,mcnemar_p_vs_proposed
+Proposed: DroughtVision (Multi-Source + Trigger Gate),1053 Samples,Sentinel-2 + S1 SAR + MODIS + CHIRPS 30yr SPI + SMAP,81.2,"[78.82, 83.48]",0.487,"[0.4237, 0.5472]",0.8285,"[0.7885, 0.8613]",0.4455,22.47,0.4049,1.0
+Proposed + Taluka Downscaling (Static Canal/Zone Prior),1053 Samples,Multi-Source GEE + Agro-Climatic/WRD Canal Scaling,83.57,"[81.48, 85.85]",0.5208,"[0.4594, 0.5819]",0.8555,"[0.8248, 0.8842]",0.5405,17.98,0.4396,0.015861
+Ablation: Equal-Weight Fusion (0.25 x 4),Composite,Sentinel-2 + MODIS + CHIRPS + SMAP (Equal Weights),81.96,"[79.68, 84.05]",0.4809,"[0.4171, 0.5455]",0.8303,"[0.7906, 0.8636]",0.4471,19.66,0.4072,0.322199
+Baseline: Optical Only (No Trigger-1 / No SMAP),Optical,Sentinel-2 VCI + MODIS NDVI,35.14,"[32.19, 37.89]",0.2536,"[0.2148, 0.2869]",0.5602,"[0.5043, 0.6092]",0.2072,71.91,0.073,0.0
+Baseline: Unimodal MODIS Aridity,500m Pixel,MODIS MOD13A1 NDVI Alone,84.05,"[81.77, 86.23]",0.1765,"[0.1064, 0.2453]",0.756,"[0.7188, 0.7892]",0.3459,4.87,0.3155,0.042315
+Baseline: Unimodal CHIRPS Rainfall,0.05° Grid,CHIRPS Precipitation Alone,79.58,"[77.3, 82.05]",0.3804,"[0.3152, 0.4421]",0.7869,"[0.7446, 0.8227]",0.3809,18.35,0.3535,0.104258

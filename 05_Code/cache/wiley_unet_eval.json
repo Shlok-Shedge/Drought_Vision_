@@ -1,0 +1,88 @@
+{
+  "generated_at": "2026-12-10 20:22",
+  "device": "cpu",
+  "train_patches": 48,
+  "val_patches": 3,
+  "test_patches": 3,
+  "test_pixels": 49152,
+  "best_epoch": 6,
+  "best_val_loss": 1.7972,
+  "overall_accuracy_pct": 20.57,
+  "mean_iou_pct": 4.13,
+  "macro_f1": 0.0711,
+  "cohen_kappa": 0.0101,
+  "per_class_iou": {
+    "Normal": 0.2005,
+    "D0 Dry": 0.0,
+    "D1 Moderate": 0.0,
+    "D2 Severe": 0.0301,
+    "D3 Extreme": 0.0173,
+    "D4 Exceptional": 0.0
+  },
+  "per_class_f1": {
+    "Normal": 0.334,
+    "D0 Dry": 0.0,
+    "D1 Moderate": 0.0,
+    "D2 Severe": 0.0584,
+    "D3 Extreme": 0.0341,
+    "D4 Exceptional": 0.0
+  },
+  "confusion_matrix_classes": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "confusion_matrix": [
+    [
+      9667,
+      0,
+      0,
+      2,
+      1,
+      0
+    ],
+    [
+      5596,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      2029,
+      0,
+      0,
+      31,
+      1,
+      0
+    ],
+    [
+      3027,
+      0,
+      0,
+      106,
+      65,
+      0
+    ],
+    [
+      18610,
+      0,
+      0,
+      268,
+      336,
+      0
+    ],
+    [
+      9288,
+      0,
+      0,
+      26,
+      99,
+      0
+    ]
+  ]
+}
