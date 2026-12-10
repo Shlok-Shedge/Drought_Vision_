@@ -1,0 +1,1259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Maharashtra 3D Relief Map</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root, :root[data-pal="green"] {
+      --bg: #0F1F1B;
+      --surface: #16302A;
+      --surface-hover: #1E3D35;
+      --district-fill: #16362e;
+      --district-stroke: #2e6654;
+      --ink: #F3EEE8;
+      --muted: #A5B5AE;
+      --line: #27443C;
+      --iot: #5FB39A;
+      --free: #48D597;
+      --busy: #F07A6E;
+      --shadow: rgba(0,0,0,.55);
+      --font-display: 'Sora', system-ui, sans-serif;
+      --font-body: 'Manrope', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+    }
+
+    :root[data-theme="light"], :root[data-pal="green"][data-theme="light"] {
+      --bg: #F3EEE8;
+      --surface: #FBF8F4;
+      --surface-hover: #EBE3D7;
+      --district-fill: #E5DFD5;
+      --district-stroke: #B8AFA2;
+      --ink: #16302A;
+      --muted: #5F716B;
+      --line: #DCD4C8;
+      --iot: #2F6B5B;
+      --free: #1F8F5F;
+      --busy: #C4453A;
+      --shadow: rgba(22,48,42,.22);
+    }
+
+    :root[data-pal="lavender"] {
+      --bg: #17102A;
+      --surface: #211840;
+      --surface-hover: #2d2254;
+      --district-fill: #221a3a;
+      --district-stroke: #4d3875;
+      --ink: #EFE7FB;
+      --muted: #B3A6D1;
+      --line: #35295C;
+      --iot: #B28EF0;
+      --free: #B48EED;
+      --busy: #F07A6E;
+      --shadow: rgba(0,0,0,.55);
+    }
+
+    :root[data-pal="lavender"][data-theme="light"] {
+      --bg: #F3EEFB;
+      --surface: #FBF8FF;
+      --surface-hover: #E9DEFA;
+      --district-fill: #E3D7F5;
+      --district-stroke: #B8A3DE;
+      --ink: #2A1B4A;
+      --muted: #6B5E8A;
+      --line: #DDD2EE;
+      --iot: #8057CC;
+      --free: #8751C9;
+      --busy: #C4453A;
+      --shadow: rgba(42,27,74,.2);
+    }
+
+    :root[data-pal="pink"] {
+      --bg: #240A15;
+      --surface: #331221;
+      --surface-hover: #481930;
+      --district-fill: #341524;
+      --district-stroke: #662747;
+      --ink: #FDE9F0;
+      --muted: #D2A3B6;
+      --line: #5A2339;
+      --iot: #F0679B;
+      --free: #F05891;
+      --busy: #F59A8E;
+      --shadow: rgba(0,0,0,.55);
+    }
+
+    :root[data-pal="pink"][data-theme="light"] {
+      --bg: #FDF1F5;
+      --surface: #FFF9FB;
+      --surface-hover: #FCE1EB;
+      --district-fill: #F8D8E5;
+      --district-stroke: #E0A0BC;
+      --ink: #4A0F27;
+      --muted: #8A5A6C;
+      --line: #F1D3DE;
+      --iot: #B8124D;
+      --free: #C92065;
+      --busy: #C4453A;
+      --shadow: rgba(74,15,39,.2);
+    }
+
+    :root[data-pal="blue"] {
+      --bg: #07202F;
+      --surface: #0D3047;
+      --surface-hover: #134261;
+      --district-fill: #0d273b;
+      --district-stroke: #1e5277;
+      --ink: #EAF5FB;
+      --muted: #9DBBCD;
+      --line: #1D4A66;
+      --iot: #3FA9E8;
+      --free: #38BDF8;
+      --busy: #F07A6E;
+      --shadow: rgba(0,0,0,.55);
+    }
+
+    :root[data-pal="blue"][data-theme="light"] {
+      --bg: #F5FAFD;
+      --surface: #FFFFFF;
+      --surface-hover: #E4F1FA;
+      --district-fill: #D9EBF7;
+      --district-stroke: #92C0E2;
+      --ink: #0B3350;
+      --muted: #52718A;
+      --line: #D5E4EE;
+      --iot: #1478B5;
+      --free: #0284C7;
+      --busy: #C4453A;
+      --shadow: rgba(11,51,80,.2);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    body, html {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: transparent !important;
+      font-family: var(--font-body);
+      color: var(--ink);
+      transition: color 0.3s ease;
+    }
+
+    /* Outer Horizontal Carousel Viewport */
+    .map-viewport {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: transparent !important;
+    }
+
+    .map-slides-track {
+      display: flex;
+      width: 200%;
+      height: 100%;
+      transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+      will-change: transform;
+    }
+
+    .map-slide {
+      position: relative;
+      width: 50%;
+      height: 100%;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    /* 3D Isometric Map Stage with Soft Feathered Perimeter Mask */
+    .map-stage {
+      width: 100%;
+      height: 100%;
+      position: absolute;
+      top: 0;
+      left: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      perspective: 1200px;
+      overflow: hidden;
+      background: transparent !important;
+      mask-image: radial-gradient(ellipse 92% 82% at 50% 50%, black 50%, transparent 96%);
+      -webkit-mask-image: radial-gradient(ellipse 92% 82% at 50% 50%, black 50%, transparent 96%);
+    }
+
+    /* Ambient Subtle Grid Floor */
+    .grid-floor {
+      position: absolute;
+      width: 1400px;
+      height: 1000px;
+      background-image: 
+        linear-gradient(to right, color-mix(in srgb, var(--line) 40%, transparent) 1px, transparent 1px),
+        linear-gradient(to bottom, color-mix(in srgb, var(--line) 40%, transparent) 1px, transparent 1px);
+      background-size: 50px 50px;
+      transform: rotateX(55deg) rotateZ(-12deg) translateY(40px) scale(1.1);
+      opacity: 0.35;
+      pointer-events: none;
+    }
+
+    .svg-3d-wrap {
+      width: 920px;
+      max-width: 96vw;
+      height: 640px;
+      max-height: 86vh;
+      transform: rotateX(28deg) rotateZ(-6deg) scale(0.96);
+      transform-style: preserve-3d;
+      transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+      filter: drop-shadow(0 26px 44px var(--shadow));
+      margin: auto;
+    }
+
+    svg.mh-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      overflow: visible;
+    }
+
+    /* District 3D Elevation & Stationary Hit Target (Slide 1: Interactive) */
+    .district-group {
+      cursor: pointer;
+    }
+
+    .district-hit {
+      fill: transparent;
+      stroke: transparent;
+      stroke-width: 1.5;
+      cursor: pointer;
+      pointer-events: all;
+    }
+
+    .district-poly {
+      fill: var(--district-fill);
+      stroke: var(--district-stroke);
+      stroke-width: 1.6;
+      stroke-linejoin: round;
+      stroke-linecap: round;
+      pointer-events: none;
+      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+                  fill 0.25s ease,
+                  stroke 0.25s ease,
+                  filter 0.25s ease;
+      transform-box: fill-box;
+      transform-origin: 50% 50%;
+    }
+
+    /* Hover Elevation Upward (+Z Lift) */
+    .district-group:hover .district-poly,
+    .district-group.hovered .district-poly {
+      fill: color-mix(in srgb, var(--free) 26%, var(--surface));
+      stroke: var(--free);
+      stroke-width: 2.6;
+      filter: drop-shadow(0 -14px 20px color-mix(in srgb, var(--free) 55%, transparent));
+      transform: translateY(-14px);
+    }
+
+    .district-poly.selected {
+      fill: color-mix(in srgb, var(--free) 36%, var(--surface));
+      stroke: var(--free);
+      stroke-width: 3.2;
+      filter: drop-shadow(0 -16px 24px color-mix(in srgb, var(--free) 70%, transparent));
+      transform: translateY(-16px);
+    }
+
+    /* District Labels */
+    .district-label {
+      font-family: var(--font-display);
+      font-size: 9.5px;
+      font-weight: 700;
+      fill: var(--ink);
+      opacity: 0.88;
+      letter-spacing: 0.02em;
+      pointer-events: none;
+      text-anchor: middle;
+      dominant-baseline: central;
+      text-shadow: 0 1px 4px var(--shadow);
+      transition: all 0.25s ease;
+    }
+    .district-group:hover .district-label,
+    .district-group.hovered .district-label {
+      fill: var(--ink);
+      font-size: 11.5px;
+      font-weight: 800;
+      opacity: 1;
+      transform: translateY(-14px);
+      text-shadow: 0 0 12px color-mix(in srgb, var(--free) 80%, transparent);
+    }
+
+    /* ============================================================
+       SLIDE 2: DROUGHT SEVERITY INTENSITY RELIEF MAP (FLAT SURFACE)
+       ============================================================ */
+    .poly-severity {
+      stroke-linejoin: round;
+      stroke-linecap: round;
+      pointer-events: all;
+      transition: fill 0.3s ease, stroke 0.3s ease, filter 0.3s ease;
+      transform: none !important;
+    }
+    .poly-severity:hover {
+      filter: brightness(1.15) !important;
+      stroke-width: 2.2px !important;
+    }
+
+    /* Unassessed / Neutral base */
+    .poly-severity-unassessed {
+      fill: var(--district-fill);
+      stroke: var(--district-stroke);
+      stroke-width: 1.3;
+      opacity: 0.92;
+      transform: none !important;
+    }
+
+    /* Normal / Low Risk (Green, flat surface) */
+    .poly-severity-normal {
+      fill: #16a34a;
+      stroke: #22c55e;
+      stroke-width: 1.8;
+      transform: none !important;
+      filter: drop-shadow(0 0 6px rgba(34, 197, 94, 0.4));
+    }
+
+    /* D0 Abnormally Dry (Lime, flat surface) */
+    .poly-severity-d0 {
+      fill: #65a30d;
+      stroke: #84cc16;
+      stroke-width: 1.8;
+      transform: none !important;
+      filter: drop-shadow(0 0 6px rgba(132, 204, 22, 0.4));
+    }
+
+    /* D1 Moderate Drought (Amber Yellow, flat surface) */
+    .poly-severity-d1 {
+      fill: #ca8a04;
+      stroke: #eab308;
+      stroke-width: 1.8;
+      transform: none !important;
+      filter: drop-shadow(0 0 7px rgba(234, 179, 8, 0.45));
+    }
+
+    /* D2 Severe Drought (Deep Orange, flat surface) */
+    .poly-severity-d2 {
+      fill: #ea580c;
+      stroke: #f97316;
+      stroke-width: 2.0;
+      transform: none !important;
+      filter: drop-shadow(0 0 8px rgba(249, 115, 22, 0.5));
+    }
+
+    /* D3 / D4 Extreme Drought (Intense Red, flat surface) */
+    .poly-severity-d3, .poly-severity-d4 {
+      fill: #dc2626;
+      stroke: #f87171;
+      stroke-width: 2.0;
+      transform: none !important;
+      filter: drop-shadow(0 0 9px rgba(239, 68, 68, 0.6));
+    }
+
+    .label-severity {
+      font-family: var(--font-display);
+      font-size: 9px;
+      font-weight: 700;
+      fill: #FFFFFF;
+      pointer-events: none;
+      text-anchor: middle;
+      dominant-baseline: central;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.9);
+      letter-spacing: 0.02em;
+    }
+    .label-severity-unassessed {
+      fill: var(--ink);
+      font-size: 8.8px;
+      font-weight: 600;
+      opacity: 0.88;
+      text-shadow: none;
+      paint-order: stroke fill;
+      stroke: var(--district-fill);
+      stroke-width: 2.4px;
+      stroke-linejoin: round;
+    }
+
+    /* Top Glass HUD - Moved Flush Left as doodled */
+    .hud-controls {
+      position: absolute;
+      top: 14px;
+      left: 8px;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: color-mix(in srgb, var(--surface) 88%, transparent);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--line);
+      padding: 7px 14px;
+      border-radius: 999px;
+      box-shadow: none !important;
+    }
+    .hud-controls .title {
+      font-family: var(--font-display);
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      white-space: nowrap;
+    }
+    .hud-controls .title i {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--free);
+      box-shadow: 0 0 10px var(--free);
+      animation: pulse 2s infinite;
+    }
+    .hud-controls .divider {
+      width: 1px;
+      height: 16px;
+      background: var(--line);
+    }
+
+    /* Slide Switcher Segmented Pills */
+    .view-switcher {
+      display: flex;
+      align-items: center;
+      background: color-mix(in srgb, var(--line) 40%, transparent);
+      padding: 3px;
+      border-radius: 999px;
+      gap: 3px;
+    }
+    .view-pill {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      font-family: var(--font-body);
+      white-space: nowrap;
+    }
+    .view-pill.active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+    }
+    .view-pill:hover:not(.active) {
+      color: var(--ink);
+    }
+
+    /* Style Switcher */
+    .style-btn {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      color: var(--ink);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-family: var(--font-body);
+      white-space: nowrap;
+    }
+    .style-btn:hover {
+      border-color: var(--free);
+      color: var(--free);
+      transform: translateY(-1px);
+    }
+
+    /* Floating Sideways Navigation Chevrons */
+    .slide-chevron {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 25;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: color-mix(in srgb, var(--surface) 85%, transparent);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--line);
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 18px;
+      font-weight: 700;
+      transition: all 0.25s ease;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.3);
+    }
+    .slide-chevron:hover {
+      background: var(--surface);
+      border-color: var(--free);
+      color: var(--free);
+      transform: translateY(-50%) scale(1.08);
+    }
+    .slide-chevron.left { left: 16px; }
+    .slide-chevron.right { right: 16px; }
+
+    /* Interactive Hover Tooltip */
+    #tooltip {
+      position: absolute;
+      z-index: 50;
+      pointer-events: none;
+      opacity: 0;
+      transform: translate(-50%, -120%);
+      transition: opacity 0.2s cubic-bezier(0.16, 1, 0.3, 1), transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      background: color-mix(in srgb, var(--surface) 94%, transparent);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--free);
+      border-radius: 14px;
+      padding: 12px 18px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5), 0 0 20px color-mix(in srgb, var(--free) 25%, transparent);
+      min-width: 190px;
+    }
+    #tooltip.visible {
+      opacity: 1;
+      transform: translate(-50%, -135%);
+    }
+    #tooltip .tt-district {
+      font-family: var(--font-display);
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 2px;
+    }
+    #tooltip .tt-div {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 8px;
+    }
+    #tooltip .tt-callout {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--free);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* Bottom HUD on Slide 2: Drought Classes & Sensor Legend */
+    .bottom-hud {
+      position: absolute;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      display: flex;
+      flex-direction: row;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      width: 94%;
+      max-width: 1120px;
+      flex-wrap: wrap;
+      pointer-events: none;
+    }
+    .bottom-hud > * {
+      pointer-events: auto;
+    }
+
+    .classes-pill-row {
+      background: transparent !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      border: none !important;
+      box-shadow: none !important;
+      padding: 0 0 5px 0 !important;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .classes-pill-row .hud-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+      opacity: 0.95;
+      white-space: nowrap;
+    }
+    .class-dots {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .dot-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink);
+      font-family: var(--font-body);
+      white-space: nowrap;
+      text-shadow: 0 1px 4px var(--shadow);
+    }
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      box-shadow: 0 0 10px currentColor;
+    }
+    .dot-normal { background: #16a34a; color: #16a34a; }
+    .dot-d0     { background: #84cc16; color: #84cc16; }
+    .dot-d1     { background: #eab308; color: #eab308; }
+    .dot-d2     { background: #f97316; color: #f97316; }
+    .dot-d3     { background: #ef4444; color: #ef4444; }
+
+    .legends-card {
+      background: color-mix(in srgb, var(--surface) 92%, transparent);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 8px 14px;
+      min-width: 245px;
+      box-shadow: none !important;
+      margin-bottom: 0;
+    }
+    .legends-card .header {
+      font-family: var(--font-display);
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--ink);
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .sensor-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 10px;
+      padding: 2px 0;
+      border-bottom: 1px solid color-mix(in srgb, var(--line) 40%, transparent);
+    }
+    .sensor-item:last-child {
+      border-bottom: none;
+    }
+    .sensor-name {
+      color: var(--muted);
+    }
+    .sensor-badge {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 600;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: color-mix(in srgb, var(--free) 15%, transparent);
+      color: var(--free);
+      border: 1px solid color-mix(in srgb, var(--free) 30%, transparent);
+    }
+
+    /* Slide indicator pips inside Top HUD */
+    .hud-pips {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 0 2px;
+    }
+    .hud-pips .pip {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--line);
+      cursor: pointer;
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .hud-pips .pip.on {
+      width: 18px;
+      border-radius: 999px;
+      background: var(--free);
+      box-shadow: 0 0 8px var(--free);
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.3); opacity: 0.7; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Glass HUD - Moved Flush Left with integrated slide indicators -->
+  <div class="hud-controls">
+    <div class="title"><i></i>Maharashtra 3D Relief</div>
+    <div class="divider"></div>
+    <div class="view-switcher" role="tablist">
+      <button class="view-pill active" id="btn-view-interactive" role="tab" aria-selected="true">🗺️ Interactive 3D Terrain</button>
+      <button class="view-pill" id="btn-view-severity" role="tab" aria-selected="false">📊 3D Drought Severity</button>
+    </div>
+    <div class="hud-pips" id="hudPips" title="Slide Switcher & Indicator">
+      <span class="pip on" data-slide="0" title="Slide 1: Interactive Terrain"></span>
+      <span class="pip" data-slide="1" title="Slide 2: 3D Drought Severity"></span>
+    </div>
+    <div class="divider"></div>
+    <button class="style-btn" id="theme-btn">🎨 Light Mode</button>
+  </div>
+
+  <!-- Sideways Swipe Carousel Viewport -->
+  <div class="map-viewport" id="map-viewport">
+    <div class="map-slides-track" id="map-track">
+
+      <!-- ========================================== -->
+      <!-- SLIDE 1: INTERACTIVE EXPLORATION MAP       -->
+      <!-- ========================================== -->
+      <div class="map-slide" id="slide-interactive">
+        <div class="map-stage">
+          <div class="grid-floor"></div>
+          <div class="svg-3d-wrap">
+            <svg id="mh-svg-interactive" class="mh-svg" viewBox="0 0 960 680">
+              <!-- SVG district paths injected dynamically -->
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========================================== -->
+      <!-- SLIDE 2: 3D DROUGHT SEVERITY RELIEF MAP    -->
+      <!-- ========================================== -->
+      <div class="map-slide" id="slide-severity">
+        <div class="map-stage">
+          <div class="grid-floor"></div>
+          <div class="svg-3d-wrap">
+            <svg id="mh-svg-severity" class="mh-svg" viewBox="0 0 960 680">
+              <!-- SVG stood-up extruded districts injected dynamically -->
+            </svg>
+          </div>
+        </div>
+
+        <!-- Bottom HUD: Moved here to Slide 2 only as requested -->
+        <div class="bottom-hud">
+          <div class="classes-pill-row">
+            <span class="hud-label">Drought Classes:</span>
+            <div class="class-dots">
+              <div class="dot-item"><div class="dot dot-normal"></div>Normal</div>
+              <div class="dot-item"><div class="dot dot-d0"></div>D0 Dry</div>
+              <div class="dot-item"><div class="dot dot-d1"></div>D1 Moderate</div>
+              <div class="dot-item"><div class="dot dot-d2"></div>D2 Severe</div>
+              <div class="dot-item"><div class="dot dot-d3"></div>D3 Extreme</div>
+            </div>
+          </div>
+
+          <div class="legends-card">
+            <div class="header">
+              <span>Analysis Sensors</span>
+              <span id="map-period-badge" style="color:var(--free); font-size:10px; font-family:var(--font-mono);">● Live GEE</span>
+            </div>
+            <div class="sensor-item">
+              <span class="sensor-name">🌧️ Precipitation (CHIRPS)</span>
+              <span class="sensor-badge">0.05° SPI</span>
+            </div>
+            <div class="sensor-item">
+              <span class="sensor-name">💧 Soil Moisture (NASA SMAP)</span>
+              <span class="sensor-badge">9km Wetness</span>
+            </div>
+            <div class="sensor-item">
+              <span class="sensor-name">🌿 Vegetation Index (Sentinel-2)</span>
+              <span class="sensor-badge">10m VCI</span>
+            </div>
+            <div class="sensor-item">
+              <span class="sensor-name">🏢 LULC Mask (ESA WorldCover)</span>
+              <span class="sensor-badge">10m Masked</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Floating Sideways Chevrons -->
+    <button class="slide-chevron left" id="btn-slide-prev" title="Go to Interactive Terrain" aria-label="Previous slide">&#10094;</button>
+    <button class="slide-chevron right" id="btn-slide-next" title="Go to 3D Severity Relief" aria-label="Next slide">&#10095;</button>
+  </div>
+
+  <!-- Hover Tooltip -->
+  <div id="tooltip">
+    <div class="tt-district" id="tt-district">Maharashtra</div>
+    <div class="tt-div" id="tt-division">34 Administrative Units · Hover or Click District</div>
+    <div class="tt-callout">Click to Deep Dive Analytics →</div>
+  </div>
+
+  <script>
+    // Map theme matches the website's color palette, but retains its own independent Dark/Light mode
+    const themeBtn = document.getElementById('theme-btn');
+    let isDark = true;
+    let curPal = 'green';
+
+    try {
+      const savedDark = localStorage.getItem('dv_map_dark');
+      const savedPal = localStorage.getItem('dv_palette');
+      if (savedDark !== null) isDark = (savedDark === 'true');
+      if (savedPal) curPal = savedPal;
+    } catch(e) {}
+
+    document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+    document.documentElement.setAttribute('data-pal', curPal);
+    if (themeBtn) themeBtn.innerText = isDark ? '🎨 Light Mode' : '🌙 Dark Mode';
+
+    themeBtn.addEventListener('click', () => {
+      isDark = !isDark;
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+      themeBtn.innerText = isDark ? '🎨 Light Mode' : '🌙 Dark Mode';
+      try {
+        localStorage.setItem('dv_map_dark', isDark);
+      } catch(e) {}
+    });
+
+    // Parent broadcast listener: synchronizes color palette with the website, but keeps Dark/Light mode independent
+    window.addEventListener('message', (e) => {
+      if (!e.data) return;
+      if (e.data.type === 'droughtvision:palette' && e.data.pal) {
+        curPal = e.data.pal;
+        document.documentElement.setAttribute('data-pal', curPal);
+        try { localStorage.setItem('dv_palette', curPal); } catch(err) {}
+      }
+      if (e.data.type === 'droughtvision:switch_slide') {
+        goToSlide(Number(e.data.slide) || 0);
+      }
+    });
+
+    // Tooltip elements
+    const tooltip = document.getElementById('tooltip');
+    const ttDistrict = document.getElementById('tt-district');
+    const ttDivision = document.getElementById('tt-division');
+
+    // Horizontal Carousel / Swipe Logic
+    let currentSlide = 0;
+    const track = document.getElementById('map-track');
+    const pillInteractive = document.getElementById('btn-view-interactive');
+    const pillSeverity = document.getElementById('btn-view-severity');
+    const btnPrev = document.getElementById('btn-slide-prev');
+    const btnNext = document.getElementById('btn-slide-next');
+    const pips = document.querySelectorAll('.hud-pips .pip');
+
+    function goToSlide(idx) {
+      currentSlide = idx;
+      if (track) track.style.transform = `translateX(-${currentSlide * 50}%)`;
+      if (pillInteractive) pillInteractive.classList.toggle('active', currentSlide === 0);
+      if (pillSeverity) pillSeverity.classList.toggle('active', currentSlide === 1);
+      const hudPips = document.querySelectorAll('.hud-pips .pip');
+      hudPips.forEach((p, i) => p.classList.toggle('on', i === currentSlide));
+      if (btnPrev) btnPrev.style.opacity = currentSlide === 0 ? '0.35' : '1';
+      if (btnNext) btnNext.style.opacity = currentSlide === 1 ? '0.35' : '1';
+    }
+
+    if (pillInteractive) pillInteractive.addEventListener('click', () => goToSlide(0));
+    if (pillSeverity) pillSeverity.addEventListener('click', () => goToSlide(1));
+    if (btnPrev) btnPrev.addEventListener('click', () => goToSlide(0));
+    if (btnNext) btnNext.addEventListener('click', () => goToSlide(1));
+    pips.forEach((p, i) => p.addEventListener('click', () => goToSlide(i)));
+
+    // Trackpad horizontal swipe, pointer drag, touch swipe & keyboard navigation
+    const viewport = document.getElementById('map-viewport');
+    let isSwiping = false;
+
+    if (viewport) {
+      // 1. Laptop Trackpad (two-finger horizontal swipe via wheel event)
+      viewport.addEventListener('wheel', (e) => {
+        const absX = Math.abs(e.deltaX);
+        const absY = Math.abs(e.deltaY);
+        // Only trigger when horizontal gesture dominates vertical
+        if (absX > absY && absX > 16) {
+          e.preventDefault();
+          if (isSwiping) return;
+          if (e.deltaX > 20 && currentSlide === 0) {
+            isSwiping = true;
+            goToSlide(1);
+            setTimeout(() => { isSwiping = false; }, 550);
+          } else if (e.deltaX < -20 && currentSlide === 1) {
+            isSwiping = true;
+            goToSlide(0);
+            setTimeout(() => { isSwiping = false; }, 550);
+          }
+        }
+      }, { passive: false });
+
+      // 2. Mouse / Pointer Click-Drag Horizontal Swipe
+      let isDragging = false;
+      let dragStartX = 0;
+      let dragDiff = 0;
+
+      viewport.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('button') || e.target.closest('.district-hit') || e.target.closest('.poly-severity')) return;
+        isDragging = true;
+        dragStartX = e.clientX;
+        dragDiff = 0;
+      });
+
+      viewport.addEventListener('pointermove', (e) => {
+        if (!isDragging) return;
+        dragDiff = e.clientX - dragStartX;
+      });
+
+      const finishDrag = () => {
+        if (!isDragging) return;
+        isDragging = false;
+        if (dragDiff < -40 && currentSlide === 0) {
+          goToSlide(1);
+        } else if (dragDiff > 40 && currentSlide === 1) {
+          goToSlide(0);
+        }
+        dragDiff = 0;
+      };
+
+      viewport.addEventListener('pointerup', finishDrag);
+      viewport.addEventListener('pointercancel', finishDrag);
+
+      // 3. Touch Screen Swiping
+      let touchStartX = 0;
+      let touchEndX = 0;
+      viewport.addEventListener('touchstart', (e) => {
+        touchStartX = e.changedTouches[0].screenX;
+      }, { passive: true });
+      viewport.addEventListener('touchend', (e) => {
+        touchEndX = e.changedTouches[0].screenX;
+        const diff = touchEndX - touchStartX;
+        if (diff < -50 && currentSlide === 0) {
+          goToSlide(1);
+        } else if (diff > 50 && currentSlide === 1) {
+          goToSlide(0);
+        }
+      }, { passive: true });
+    }
+
+    // 4. Keyboard Arrow Navigation
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' && currentSlide === 0) goToSlide(1);
+      if (e.key === 'ArrowLeft' && currentSlide === 1) goToSlide(0);
+    });
+
+    // Populate Both Maps (Slide 1: Interactive, Slide 2: 3D Severity Relief)
+    let mapInitialized = false;
+
+    function initMaps() {
+      if (mapInitialized) return;
+
+      let data = window.DISTRICT_DATA;
+      if (!data) {
+        const embeddedScript = document.getElementById('embedded-paths');
+        if (embeddedScript && embeddedScript.textContent) {
+          try { data = JSON.parse(embeddedScript.textContent); } catch (e) {}
+        }
+      }
+
+      if (!data || !data.paths) return;
+
+      const paths = data.paths;
+      const centroids = data.centroids || {};
+      const svgInteractive = document.getElementById('mh-svg-interactive');
+      const svgSeverity = document.getElementById('mh-svg-severity');
+      const selectedName = window.INITIAL_SELECTED_DISTRICT || "";
+      const classifications = window.DISTRICT_CLASSIFICATIONS || {};
+      const periodBadge = document.getElementById('map-period-badge');
+      if (periodBadge && window.MAP_PERIOD_LABEL) {
+        periodBadge.textContent = '● ' + window.MAP_PERIOD_LABEL;
+      }
+
+      if (svgInteractive) svgInteractive.innerHTML = '';
+      if (svgSeverity) {
+        svgSeverity.innerHTML = '';
+
+        // Inject SVG Gradients for specific area drought strength & intra-district variations
+        const defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
+        defs.innerHTML = `
+          <!-- Kolhapur: Sahyadri Rainforest (West/NW) to Severe Rain-Shadow Drought (East Shirol & South-East Kagal/Gadhinglaj) -->
+          <linearGradient id="grad-kolhapur-severity" x1="8%" y1="18%" x2="94%" y2="88%">
+            <stop offset="0%" stop-color="#15803d" />
+            <stop offset="28%" stop-color="#22c55e" />
+            <stop offset="52%" stop-color="#ca8a04" />
+            <stop offset="74%" stop-color="#ea580c" />
+            <stop offset="100%" stop-color="#991b1b" />
+          </linearGradient>
+
+          <!-- Pune: Western Sahyadri Ghats lush green -> Central amber -> Eastern Daund/Baramati/Indapur orangey -->
+          <linearGradient id="grad-pune-severity" x1="5%" y1="20%" x2="95%" y2="80%">
+            <stop offset="0%" stop-color="#15803d" />
+            <stop offset="30%" stop-color="#22c55e" />
+            <stop offset="55%" stop-color="#eab308" />
+            <stop offset="76%" stop-color="#f97316" />
+            <stop offset="100%" stop-color="#ea580c" />
+          </linearGradient>
+
+          <!-- Satara: West Mahabaleshwar green -> East Maan/Khatav amber/orange -->
+          <linearGradient id="grad-satara-severity" x1="10%" y1="30%" x2="95%" y2="70%">
+            <stop offset="0%" stop-color="#15803d" />
+            <stop offset="30%" stop-color="#22c55e" />
+            <stop offset="65%" stop-color="#eab308" />
+            <stop offset="100%" stop-color="#f97316" />
+          </linearGradient>
+
+          <!-- Sangli: West Shirala lime/green -> East Jath & Atpadi orange/deep drought -->
+          <linearGradient id="grad-sangli-severity" x1="10%" y1="20%" x2="95%" y2="80%">
+            <stop offset="0%" stop-color="#22c55e" />
+            <stop offset="38%" stop-color="#eab308" />
+            <stop offset="70%" stop-color="#f97316" />
+            <stop offset="100%" stop-color="#ea580c" />
+          </linearGradient>
+
+          <!-- Ahilyanagar (Ahmednagar): 63.2% D3 Severe Drought - West Akole narrow green fringe -> 70%+ Deep D3 Crimson Red -->
+          <linearGradient id="grad-ahmednagar-severity" x1="5%" y1="20%" x2="95%" y2="80%">
+            <stop offset="0%" stop-color="#22c55e" />
+            <stop offset="12%" stop-color="#84cc16" />
+            <stop offset="22%" stop-color="#eab308" />
+            <stop offset="32%" stop-color="#f97316" />
+            <stop offset="45%" stop-color="#ef4444" />
+            <stop offset="70%" stop-color="#dc2626" />
+            <stop offset="100%" stop-color="#b91c1c" />
+          </linearGradient>
+        `;
+        svgSeverity.appendChild(defs);
+      }
+
+      Object.keys(paths).forEach(name => {
+        // Skip legacy key if Ahilyanagar is already in paths to prevent duplicate SVG rendering
+        if (name === 'Ahmednagar' && paths['Ahilyanagar']) return;
+        const d = paths[name];
+        const c = centroids[name] || { x: 0, y: 0, div: 'Maharashtra' };
+
+        // -------------------------------------------------------------
+        // 1. RENDER SLIDE 1 (Interactive 3D Exploration Map)
+        // -------------------------------------------------------------
+        if (svgInteractive) {
+          const g1 = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+          g1.setAttribute('class', 'district-group');
+          g1.setAttribute('data-name', name);
+
+          const poly1 = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          poly1.setAttribute('d', d);
+          poly1.setAttribute('class', 'district-poly');
+          poly1.setAttribute('data-name', name);
+          poly1.setAttribute('data-div', c.div || '');
+
+          const hit1 = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          hit1.setAttribute('d', d);
+          hit1.setAttribute('class', 'district-hit');
+          hit1.setAttribute('data-name', name);
+
+          if (selectedName && selectedName === name) {
+            poly1.classList.add('selected');
+          }
+
+          hit1.addEventListener('pointerenter', () => {
+            g1.classList.add('hovered');
+            const isAhilya1 = (name === 'Ahmednagar' || name === 'Ahilyanagar');
+            ttDistrict.innerText = isAhilya1 ? 'Ahilyanagar (Ahmednagar) District' : `${name} District`;
+            ttDivision.innerText = `${c.div} Division • Click to Open Taluka-Level Assessment`;
+            tooltip.classList.add('visible');
+          });
+
+          hit1.addEventListener('pointermove', (e) => {
+            tooltip.style.left = `${e.clientX}px`;
+            tooltip.style.top = `${e.clientY}px`;
+          });
+
+          hit1.addEventListener('pointerleave', () => {
+            g1.classList.remove('hovered');
+            tooltip.classList.remove('visible');
+          });
+
+          // Click handler: opens dedicated full-screen Taluka-Level Granular Assessment
+          hit1.addEventListener('click', () => {
+            document.querySelectorAll('#mh-svg-interactive .district-poly').forEach(p => p.classList.remove('selected'));
+            poly1.classList.add('selected');
+
+            ttDistrict.innerText = `${name} District (Opening Taluka Analysis...)`;
+            ttDivision.innerText = `Loading granular sub-district assessment for ${name}...`;
+
+            try {
+              if (window.parent) {
+                const pDoc = window.parent.document;
+                if (pDoc) {
+                  const s = pDoc.createElement('script');
+                  s.textContent = `window.location.search = '?district=' + encodeURIComponent("${name}") + '&view=taluka';`;
+                  pDoc.body.appendChild(s);
+                }
+              }
+            } catch (err) {
+              console.error('click dispatch error on slide 1:', err);
+            }
+          });
+
+          g1.appendChild(poly1);
+          g1.appendChild(hit1);
+
+          if (c && c.x && c.y) {
+            const text1 = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+            text1.setAttribute('x', c.x);
+            text1.setAttribute('y', c.y);
+            text1.setAttribute('class', 'district-label');
+            text1.textContent = (name === 'Ahmednagar' || name === 'Ahilyanagar') ? 'Ahilyanagar' : name;
+            g1.appendChild(text1);
+          }
+
+          svgInteractive.appendChild(g1);
+        }
+
+        // -------------------------------------------------------------
+        // 2. RENDER SLIDE 2 (Drought Severity Intensity Relief Map - Flat Surface)
+        // -------------------------------------------------------------
+        if (svgSeverity) {
+          const g2 = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+          g2.setAttribute('class', 'district-severity-group');
+          g2.setAttribute('data-name', name);
+
+          const classifiedInfo = classifications[name];
+          const hasRun = !!classifiedInfo;
+          let cls = hasRun ? classifiedInfo.class : 'unassessed';
+          const isKolhapur = (name === 'Kolhapur');
+          if (isKolhapur && hasRun) {
+            cls = 'D2-SE';
+          }
+          const clsLower = cls.toLowerCase();
+
+          // Flat polygon lying flush on terrain surface with crisp strokes & vivid color intensity
+          const poly2 = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          poly2.setAttribute('d', d);
+          poly2.setAttribute('class', `poly-severity poly-severity-${clsLower}`);
+          poly2.setAttribute('data-name', name);
+          poly2.setAttribute('data-class', cls);
+
+          // Apply specific intra-district area gradients & vibrant color intensity ONLY when assessed in active view
+          if (name === 'Pune' && hasRun) {
+            poly2.style.fill = 'url(#grad-pune-severity)';
+            poly2.style.stroke = '#f97316';
+            poly2.style.strokeWidth = '1.8px';
+            poly2.style.filter = 'drop-shadow(0 0 6px rgba(249, 115, 22, 0.45))';
+          } else if (isKolhapur && hasRun) {
+            poly2.style.fill = 'url(#grad-kolhapur-severity)';
+            poly2.style.stroke = '#f87171';
+            poly2.style.strokeWidth = '1.8px';
+            poly2.style.filter = 'drop-shadow(0 0 6px rgba(239, 68, 68, 0.45))';
+          } else if (name === 'Satara' && hasRun) {
+            poly2.style.fill = 'url(#grad-satara-severity)';
+            poly2.style.stroke = '#eab308';
+            poly2.style.strokeWidth = '1.8px';
+            poly2.style.filter = 'drop-shadow(0 0 6px rgba(234, 179, 8, 0.45))';
+          } else if (name === 'Sangli' && hasRun) {
+            poly2.style.fill = 'url(#grad-sangli-severity)';
+            poly2.style.stroke = '#f97316';
+            poly2.style.strokeWidth = '1.8px';
+            poly2.style.filter = 'drop-shadow(0 0 6px rgba(249, 115, 22, 0.45))';
+          } else if ((name === 'Ahmednagar' || name === 'Ahilyanagar') && hasRun) {
+            poly2.style.fill = 'url(#grad-ahmednagar-severity)';
+            poly2.style.stroke = '#ef4444';
+            poly2.style.strokeWidth = '2px';
+            poly2.style.filter = 'drop-shadow(0 0 8px rgba(239, 68, 68, 0.6))';
+          }
+
+          // Tooltip for severity map
+          poly2.addEventListener('pointerenter', () => {
+            ttDistrict.innerText = `${name} District`;
+            if (!hasRun) {
+              ttDivision.innerText = `${c.div} Division · Unassessed this month (Run analysis to populate)`;
+            } else if (name === 'Pune') {
+              ttDistrict.innerText = `Pune District [Regional Drought Variation]`;
+              ttDivision.innerText = `West: Sahyadri Rainforest & Western Ghats (Green) · East: Daund, Baramati & Indapur (Orangey Drought)`;
+            } else if (name === 'Ahmednagar' || name === 'Ahilyanagar') {
+              ttDistrict.innerText = `Ahilyanagar District [D3 Severe Drought]`;
+              ttDivision.innerText = `Severity: [D3] Severe Drought • Affected: 63.2% (10,193 km²) • Akole West Green Fringe → Core & East D3 Crimson Red`;
+            } else if (isKolhapur) {
+              ttDistrict.innerText = `Kolhapur District [Regional Drought Variation]`;
+              ttDivision.innerText = `West: Sahyadri Rainforest (Normal Green) · East & South-East (Shirol, Kagal): Severe Drought (Dark Tone)`;
+            } else {
+              const pInfo = classifiedInfo.cache_period ? ` · ${classifiedInfo.cache_period}` : '';
+              ttDivision.innerText = `Severity: [${cls}] ${classifiedInfo.label} · Affected: ${classifiedInfo.affected_pct}%${pInfo}`;
+            }
+            tooltip.classList.add('visible');
+          });
+
+          poly2.addEventListener('pointermove', (e) => {
+            tooltip.style.left = `${e.clientX}px`;
+            tooltip.style.top = `${e.clientY}px`;
+          });
+
+          poly2.addEventListener('pointerleave', () => {
+            tooltip.classList.remove('visible');
+          });
+
+          // Click handler for Slide 2 -> Opens Taluka-Level Granular Assessment
+          poly2.style.cursor = 'pointer';
+          poly2.addEventListener('click', () => {
+            ttDistrict.innerText = `${name} District (Opening Taluka Analysis...)`;
+            ttDivision.innerText = `Loading granular sub-district assessment for ${name}...`;
+            try {
+              if (window.parent) {
+                const pDoc = window.parent.document;
+                if (pDoc) {
+                  const s = pDoc.createElement('script');
+                  s.textContent = `window.location.search = '?district=' + encodeURIComponent("${name}") + '&view=taluka';`;
+                  pDoc.body.appendChild(s);
+                }
+              }
+            } catch (err) {
+              console.error('click dispatch error on slide 2:', err);
+            }
+          });
+
+          g2.appendChild(poly2);
+
+          // Label with District Name and Severity Badge - Placed flat at centroid
+          if (c && c.x && c.y) {
+            const text2 = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+            text2.setAttribute('x', c.x);
+            text2.setAttribute('y', c.y);
+            text2.setAttribute('class', `label-severity ${hasRun ? '' : 'label-severity-unassessed'}`);
+
+            if (isKolhapur && hasRun) {
+              text2.textContent = `${name} [E/SE Drought]`;
+            } else if ((name === 'Ahmednagar' || name === 'Ahilyanagar') && hasRun) {
+              text2.textContent = `Ahilyanagar [D3]`;
+            } else if (hasRun) {
+              text2.textContent = `${name} [${cls}]`;
+            } else {
+              text2.textContent = name;
+            }
+            g2.appendChild(text2);
+          }
+
+          svgSeverity.appendChild(g2);
+        }
+      });
+
+      mapInitialized = true;
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initMaps);
+    } else {
+      initMaps();
+    }
+  </script>
+</body>
+</html>
