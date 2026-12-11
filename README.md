@@ -18,7 +18,7 @@
 | # | Requirement | Folder / Artifact |
 |---|---|---|
 | **1)** | **One-Page Document** | [`01_One_Page_Document/DroughtVision_One_Page_Document.pdf`](01_One_Page_Document/DroughtVision_One_Page_Document.pdf) & [`.docx`](01_One_Page_Document/DroughtVision_One_Page_Document.docx) |
-| **2)** | **Scan Copy of Logbook** | [`02_Logbook/`](02_Logbook/README.md) *(add signed scanned logbook PDF here)* |
+| **2)** | **Scan Copy of Logbook** | [`02_Logbook/LogBook.pdf`](02_Logbook/LogBook.pdf) |
 | **3)** | **Project Report** | [`03_Report/DroughtVision_PBL_Report.docx`](03_Report/DroughtVision_PBL_Report.docx) |
 | **4)** | **Presentation PPT** | [`04_PPT/DroughtVision_PBL_Presentation.pptx`](04_PPT/DroughtVision_PBL_Presentation.pptx) |
 | **5)** | **Code & Datasets** | [`05_Code/`](05_Code/) (`app_modern.py`, `src/`, `scripts/`, `models/`, `cache/`, `colab/`, `assets/`) |
