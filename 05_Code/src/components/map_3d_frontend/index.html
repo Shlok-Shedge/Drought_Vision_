@@ -581,12 +581,13 @@
     }
 
     .classes-pill-row {
-      background: transparent !important;
-      backdrop-filter: none !important;
-      -webkit-backdrop-filter: none !important;
-      border: none !important;
+      background: color-mix(in srgb, var(--surface) 92%, transparent) !important;
+      backdrop-filter: blur(20px) !important;
+      -webkit-backdrop-filter: blur(20px) !important;
+      border: 1px solid var(--line) !important;
+      border-radius: 12px !important;
       box-shadow: none !important;
-      padding: 0 0 5px 0 !important;
+      padding: 6px 12px !important;
       display: flex;
       align-items: center;
       gap: 12px;
@@ -815,9 +816,16 @@
     let curPal = 'green';
 
     try {
-      const savedDark = localStorage.getItem('dv_map_dark');
+      const parentDark = (window.parent && window.parent.document)
+        ? window.parent.document.documentElement.dataset.theme
+        : null;
+      const savedSiteDark = localStorage.getItem('dv_dark');
       const savedPal = localStorage.getItem('dv_palette');
-      if (savedDark !== null) isDark = (savedDark === 'true');
+      if (parentDark === 'light' || parentDark === 'dark') {
+        isDark = (parentDark === 'dark');
+      } else if (savedSiteDark !== null) {
+        isDark = (savedSiteDark === 'true');
+      }
       if (savedPal) curPal = savedPal;
     } catch(e) {}
 
@@ -834,13 +842,21 @@
       } catch(e) {}
     });
 
-    // Parent broadcast listener: synchronizes color palette with the website, but keeps Dark/Light mode independent
+    // Parent broadcast listener: synchronizes color palette and dark/light mode with website theme
     window.addEventListener('message', (e) => {
       if (!e.data) return;
-      if (e.data.type === 'droughtvision:palette' && e.data.pal) {
-        curPal = e.data.pal;
-        document.documentElement.setAttribute('data-pal', curPal);
-        try { localStorage.setItem('dv_palette', curPal); } catch(err) {}
+      if (e.data.type === 'droughtvision:palette') {
+        if (e.data.pal) {
+          curPal = e.data.pal;
+          document.documentElement.setAttribute('data-pal', curPal);
+          try { localStorage.setItem('dv_palette', curPal); } catch(err) {}
+        }
+        if (typeof e.data.dark === 'boolean') {
+          isDark = e.data.dark;
+          document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+          if (themeBtn) themeBtn.innerText = isDark ? '🎨 Light Mode' : '🌙 Dark Mode';
+          try { localStorage.setItem('dv_dark', isDark); } catch(err) {}
+        }
       }
       if (e.data.type === 'droughtvision:switch_slide') {
         goToSlide(Number(e.data.slide) || 0);
