@@ -1225,19 +1225,58 @@ st.markdown(
         color: var(--ink) !important;
     }
 
-    /* Expanders & Text Inputs */
+    /* Expanders, JSON Viewers, Code & Text Inputs */
+    [data-testid="stExpander"],
     [data-testid="stExpander"] details {
-        background: color-mix(in srgb, var(--surface) 84%, transparent) !important;
+        background: color-mix(in srgb, var(--surface) 92%, transparent) !important;
         border: 1px solid var(--line) !important;
         border-radius: 14px !important;
         color: var(--ink) !important;
+        overflow: hidden !important;
     }
     [data-testid="stExpander"] summary,
+    [data-testid="stExpander"] details > summary,
+    [data-testid="stExpander"] details > summary:hover,
+    [data-testid="stExpander"] details > summary:focus {
+        background: color-mix(in srgb, var(--surface) 96%, transparent) !important;
+        color: var(--ink) !important;
+    }
     [data-testid="stExpander"] summary p,
     [data-testid="stExpander"] summary span,
-    [data-testid="stExpander"] summary svg {
+    [data-testid="stExpander"] summary svg,
+    [data-testid="stExpander"] [data-testid="stMarkdownContainer"],
+    [data-testid="stExpander"] [data-testid="stExpanderToggleIcon"] {
         color: var(--ink) !important;
         fill: var(--ink) !important;
+    }
+    [data-testid="stExpander"] [data-testid="stExpanderDetails"] {
+        background: var(--surface) !important;
+        color: var(--ink) !important;
+        border-top: 1px solid var(--line) !important;
+    }
+    [data-testid="stJson"],
+    [data-testid="stJson"] > div,
+    [data-testid="stCode"],
+    [data-testid="stCode"] pre,
+    [data-testid="stCode"] code {
+        background: var(--surface) !important;
+        color: var(--ink) !important;
+        border-radius: 10px !important;
+    }
+    :root[data-theme="light"] [data-testid="stJson"] div,
+    :root[data-theme="light"] [data-testid="stJson"] pre {
+        background: transparent !important;
+        background-color: transparent !important;
+    }
+    :root[data-theme="light"] [data-testid="stJson"] * {
+        color: var(--ink) !important;
+    }
+    :root[data-theme="light"] [data-testid="stJson"] .string-value,
+    :root[data-theme="light"] [data-testid="stJson"] [class*="string"] {
+        color: var(--iot) !important;
+    }
+    :root[data-theme="light"] [data-testid="stJson"] .variable-value span {
+        color: var(--pred) !important;
     }
     [data-testid="stTextInput"] input,
     [data-testid="stTextArea"] textarea {
@@ -1283,7 +1322,44 @@ st.markdown(
         border: 1px solid var(--line) !important;
         border-radius: 14px !important;
         overflow: hidden !important;
-        background: #0f172a !important;
+        background: var(--surface) !important;
+    }
+    .dv-stat-table-wrap {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        overflow: hidden;
+        margin: 6px 0 14px 0;
+    }
+    table.dv-stat-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-family: var(--font-body);
+        font-size: 0.92rem;
+    }
+    table.dv-stat-table th {
+        text-align: left;
+        padding: 11px 16px;
+        background: color-mix(in srgb, var(--bg) 72%, var(--surface));
+        color: var(--muted);
+        font-weight: 700;
+        font-size: 0.78rem;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        border-bottom: 1px solid var(--line);
+    }
+    table.dv-stat-table td {
+        padding: 10px 16px;
+        color: var(--ink);
+        border-bottom: 1px solid color-mix(in srgb, var(--line) 65%, transparent);
+    }
+    table.dv-stat-table tr:last-child td {
+        border-bottom: none;
+    }
+    table.dv-stat-table td.dv-val {
+        font-family: var(--font-mono);
+        font-weight: 600;
+        color: var(--iot);
     }
 
     /* Plotly Charts: Always match current Light/Dark mode SVG text & gridlines */
@@ -1338,8 +1414,8 @@ st.markdown(
     }
 
     [data-testid="stSidebar"] {
-        background: #09130f;
-        border-right: 1px solid var(--border);
+        background: var(--surface);
+        border-right: 1px solid var(--line);
     }
 
     [data-testid="stSidebar"] > div:first-child {
@@ -2325,10 +2401,10 @@ st.markdown(
             b.classList.toggle('on', b.dataset.pal === curPal);
           });
 
-          // Match the map's color palette with the web theme, without touching dark/light mode
+          // Sync both color palette and dark/light mode to embedded 3D map
           d.querySelectorAll('iframe').forEach(ifr => {
             try {
-              ifr.contentWindow.postMessage({ type: 'droughtvision:palette', pal: curPal }, '*');
+              ifr.contentWindow.postMessage({ type: 'droughtvision:palette', pal: curPal, dark: isDark }, '*');
             } catch(e) {}
           });
         }
@@ -2461,10 +2537,10 @@ components.html(
           b.setAttribute('aria-pressed', on ? 'true' : 'false');
         });
 
-        // Match the map's color palette with the web theme, without touching dark/light mode
+        // Sync both color palette and dark/light mode to embedded 3D map
         doc.querySelectorAll('iframe').forEach(ifr => {
           try {
-            ifr.contentWindow.postMessage({ type: 'droughtvision:palette', pal: curPal }, '*');
+            ifr.contentWindow.postMessage({ type: 'droughtvision:palette', pal: curPal, dark: isDark }, '*');
           } catch(e) {}
         });
       }
@@ -4049,26 +4125,25 @@ with analytics_tab:
             unsafe_allow_html=True,
         )
 
-        st.dataframe(
-            {
-                "Metric": [
-                    "Drought Score",
-                    "Stress Persistence",
-                    "High Risk Area",
-                    "High Risk Coverage",
-                    "Total Analysed Area",
-                ],
-
-                "Value": [
-                    f"{score:.4f}",
-                    f"{persistence:.2f} / 3",
-                    f"{risk_area:,.2f} km²",
-                    f"{risk_pct:.2f}%",
-                    f"{total_area:,.2f} km²",
-                ],
-            },
-            width="stretch",
-            hide_index=True,
+        stat_rows = [
+            ("Drought Score", f"{score:.4f}"),
+            ("Stress Persistence", f"{persistence:.2f} / 3"),
+            ("High Risk Area", f"{risk_area:,.2f} km²"),
+            ("High Risk Coverage", f"{risk_pct:.2f}%"),
+            ("Total Analysed Area", f"{total_area:,.2f} km²"),
+        ]
+        rows_html = "".join(
+            f"<tr><td>{k}</td><td class='dv-val'>{v}</td></tr>"
+            for k, v in stat_rows
+        )
+        st.markdown(
+            "<div class='dv-stat-table-wrap'>"
+            "<table class='dv-stat-table'>"
+            "<thead><tr><th>Metric</th><th>Value</th></tr></thead>"
+            f"<tbody>{rows_html}</tbody>"
+            "</table>"
+            "</div>",
+            unsafe_allow_html=True,
         )
 
         with st.expander(
