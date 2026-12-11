@@ -3043,15 +3043,21 @@ with st.container(border=True):
 
     with c_dist:
         dist_list = [d for d in DISTRICT_CONFIGS.keys() if d != "Ahmednagar"]
-        # Ensure selected_district_box key is aligned with session state district
-        if st.session_state.get("selected_district_box") != st.session_state.district:
+        if st.session_state.get("selected_district_box") not in dist_list:
             st.session_state.selected_district_box = st.session_state.district
+
+        def _on_district_select_change():
+            val = st.session_state.get("selected_district_box")
+            if val:
+                st.session_state.district = val
+                st.session_state.map_district = val
 
         chosen_district = st.selectbox(
             "Select Maharashtra District",
             dist_list,
             format_func=lambda d: DISTRICT_CONFIGS.get(d, {}).get("label", d),
             key="selected_district_box",
+            on_change=_on_district_select_change,
             help="Choose any of Maharashtra's 34 administrative units"
         )
         if chosen_district != st.session_state.district:
