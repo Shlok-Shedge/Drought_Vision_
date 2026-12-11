@@ -2528,5 +2528,12 @@
     "worldcover_veg_pct": 96.6
   },
   "from_cache": false,
-  "cache_period": "Kharif 2021 (Jun\u2013Sep)"
+  "cache_period": "Kharif 2021 (Jun\u2013Sep)",
+  "_provenance": {
+    "creator": "Shlok Shedge",
+    "orcid": "0009-0008-6806-3442",
+    "email": "shlok.shedge@somaiya.edu",
+    "repository": "https://github.com/Shlok-Shedge/Drought_Vision_",
+    "fingerprint_sha256": "ed9753d34ea9466d4575e261e164138ac74842871e6b5464fd01d85aae46015e"
+  }
 }
