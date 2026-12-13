@@ -1584,6 +1584,13 @@ def run_pbl_phase1_drought_analysis(district_name="Mumbai", target_year=2026, an
         },
         "from_cache":         False,
         "cache_period":       _format_period_label(target_year, analysis_window),
+        "_provenance": {
+            "creator": "Shlok Shedge",
+            "orcid": "0009-0008-6806-3442",
+            "email": "shlokshedge03@gmail.com",
+            "repository": "https://github.com/Shlok-Shedge/Drought_Vision_",
+            "fingerprint_sha256": "ed9753d34ea9466d4575e261e164138ac74842871e6b5464fd01d85aae46015e",
+        },
     }
 
     try:
