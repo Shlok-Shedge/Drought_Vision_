@@ -5,7 +5,7 @@
 **Author:** Shlok Shedge¹,* (`ORCID: https://orcid.org/0009-0008-6806-3442`)  
 
 ¹ Department of Artificial Intelligence and Data Science, K. J. Somaiya Institute of Technology, Sion, Mumbai 400022, Maharashtra, India  
-*Corresponding Author: `shlokshedge03@gmail.com` (`shlok.shedge@somaiya.edu`)
+*Corresponding Author: `shlokshedge03@gmail.com`
 
 ---
 

@@ -140,7 +140,7 @@ MANUSCRIPT_MD = r"""# Multi-Source Earth Observation and Trigger-Gated Hydrologi
 **Author:** Shlok Shedge¹,* (`ORCID: https://orcid.org/0009-0008-6806-3442`)  
 
 ¹ Department of Artificial Intelligence and Data Science, K. J. Somaiya Institute of Technology, Sion, Mumbai 400022, Maharashtra, India  
-*Corresponding Author: `shlokshedge03@gmail.com` (`shlok.shedge@somaiya.edu`)
+*Corresponding Author: `shlokshedge03@gmail.com`
 
 ---
 
@@ -441,7 +441,7 @@ def build_manuscript_docx(out_path: str):
     au.add_run("Author: ").bold = True
     au.add_run("Shlok Shedge¹,* (ORCID: https://orcid.org/0009-0008-6806-3442)\n")
     au.add_run("¹ Department of Artificial Intelligence and Data Science, K. J. Somaiya Institute of Technology, Sion, Mumbai 400022, Maharashtra, India\n")
-    au.add_run("*Corresponding Author: shlokshedge03@gmail.com (Institutional: shlok.shedge@somaiya.edu)")
+    au.add_run("*Corresponding Author: shlokshedge03@gmail.com")
 
     # Abstract
     h1("Abstract")
@@ -739,7 +739,7 @@ def build_cover_letter_docx(out_path: str):
         "Sincerely,\n\nShlok Shedge\nDepartment of Artificial Intelligence and Data Science\n"
         "K. J. Somaiya Institute of Technology, Sion, Mumbai 400022, India\n"
         "ORCID: https://orcid.org/0009-0008-6806-3442\n"
-        "Email: shlokshedge03@gmail.com (Institutional: shlok.shedge@somaiya.edu)"
+        "Email: shlokshedge03@gmail.com"
     )
     cp = doc.core_properties
     cp.author = "Shlok Shedge"

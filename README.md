@@ -12,7 +12,7 @@
 
 | Role | Name | Roll No. / Contact |
 |---|---|---|
-| **Lead Student & System Architect** | Shlok Shedge | Roll No. 64 (`shlok.shedge@somaiya.edu` • [ORCID](https://orcid.org/0009-0008-6806-3442)) |
+| **Lead Student & System Architect** | Shlok Shedge | Roll No. 64 (`shlokshedge03@gmail.com` • [ORCID](https://orcid.org/0009-0008-6806-3442)) |
 | **Team Member** | Mani Reddy | Roll No. 51 (`mani.reddy@somaiya.edu`) |
 | **Team Member** | Drumil Rughani | Roll No. 52 (`drumil.r@somaiya.edu`) |
 | **Project Guide** | Prof. Ganesh Wadmare | Department of AI&DS |
