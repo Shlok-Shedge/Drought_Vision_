@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use DroughtVision AI or its empirical evaluation suite in academic work, please cite it using the metadata below."
+type: software
+title: "DroughtVision AI: Multi-Source Earth Observation and Trigger-Gated Hydrological Fusion for Sub-District Drought Monitoring"
+version: "1.0.0"
+date-released: "2026-12-13"
+license: "MIT"
+repository-code: "https://github.com/Shlok-Shedge/Drought_Vision_"
+authors:
+  - family-names: "Shedge"
+    given-names: "Shlok"
+    orcid: "https://orcid.org/0009-0008-6806-3442"
+    email: "shlokshedge03@gmail.com"
+    affiliation: "Department of Artificial Intelligence and Data Science, K. J. Somaiya Institute of Technology, Sion, Mumbai, India"
+keywords:
+  - "agricultural drought monitoring"
+  - "google earth engine"
+  - "sentinel-1 sar"
+  - "sentinel-2 vci"
+  - "nasa smap"
+  - "chirps spi"
+  - "maharashtra"
+  - "taluka downscaling"
+abstract: "Cloud-native Google Earth Engine multi-sensor fusion (Sentinel-2, Sentinel-1 SAR, MODIS MOD13A1, CHIRPS SPI, GPM IMERG, NASA SMAP L4, and ESA WorldCover) with dynamic rolling baselines, hydrological Trigger-1 gating, and sub-district taluka downscaling validated non-circularly against statutory Government of Maharashtra Kharif drought declarations (2018, 2021, 2023)."
