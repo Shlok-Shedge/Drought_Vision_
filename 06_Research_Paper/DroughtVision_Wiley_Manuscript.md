@@ -85,6 +85,9 @@ $$g_{\text{rf}} = \text{clip}\left(\frac{S_{\text{rain}}}{0.25},\; 0.20,\; 1.0\r
 To resolve intra-district rainfall-shadow gradients and irrigated canal corridors across `359` cataloged talukas, district composite scores $D_{\text{score}}$ are modulated down to constituent talukas via agro-climatic zone multipliers ($f_{\text{zone}} \in [0.35, 1.45]$ across urban, Sahyadri crest, canal-command, plains, and chronic rain-shadow belts), irrigation coverage buffering $B_{\text{irrig}} = (\text{irrig}\% - 35) \times 0.002$, GSDA groundwater status adjustments ($\Delta_{\text{GW}} = +0.08$ for over-exploited belts vs. $-0.05$ for safe aquifers), and Water Resources Department (WRD) feeder reservoir storage adjustments ($\Delta_{\text{WRD}} = \pm 0.04$ for command talukas below `35%` or above `75%` live storage):
 $$S_{\text{taluka}} = \text{clip}\big(D_{\text{score}} \cdot f_{\text{zone}} - B_{\text{irrig}} + \Delta_{\text{GW}} + \Delta_{\text{WRD}},\; 0,\; 0.99\big).$$
 
+### 3.4 Software Verification and AI-Tool Disclosure
+In accordance with Wiley's Research Integrity and Publishing Ethics policy on Artificial Intelligence Generated Content (AIGC), large-language-model-based AI assistance (Google Gemini / Antigravity coding assistant) was used strictly for software scaffolding, visualization layout, and prose editing during preparation. All Earth Engine pipelines, statutory ground-truth labels, empirical benchmarks, statistical tests, and scientific interpretations were executed directly against live archives and verified independently by the sole human author, who assumes full accountability for all manuscript content.
+
 ---
 
 ## 4. Empirical Results & Ablation Analysis
