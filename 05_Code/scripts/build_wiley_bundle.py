@@ -146,7 +146,7 @@ MANUSCRIPT_MD = r"""# Multi-Source Earth Observation and Trigger-Gated Hydrologi
 
 ## Abstract
 
-Operational agricultural drought monitoring across monsoonal irrigation basins fails under two extremes: optical vegetation anomalies trigger false alarms across coastal forests and irrigated canal commands, whereas seasonal rainfall totals miss mid-monsoon dry spells. We present **DroughtVision**, a cloud-native Google Earth Engine framework integrating Sentinel-2 Vegetation Condition Index (VCI) with Sentinel-1 Synthetic Aperture Radar (SAR) cloud-gap recovery ($W=0.35$), MODIS `MOD13A1` spatial aridity ($W=0.25$), 30-year (`1991–2020`) CHIRPS Standardized Precipitation Index with GPM IMERG V07 backup ($W=0.25$), and NASA SMAP L4 soil wetness ($W=0.15$) under ESA WorldCover masking, smooth `20–100 mm` dry-season Kharif carryover, and a **Trigger-1 rainfall gate**. Validated without circular leakage against Government of Maharashtra drought declarations (`2018`, `2021`, `2023`; $N=102$ district-years, $N=1,053$ taluka-years), DroughtVision achieves **ROC-AUC = `0.9096`** (Accuracy `85.29%`) at district scale and **`0.8555`** (Accuracy `83.57%`) after taluka hydro-zone/irrigation downscaling, outperforming Optical-Only baselines (`0.5447` district, `0.5602` taluka; McNemar $p<10^{-6}$) while cutting irrigated canal false-alarm rates from **`71.91%` to `17.98%`**. Sentinel-1 SAR recovered `14.49%` of cloud-obscured pixels overall and `36.99%` during cloudy Kharif 2018 (`99.78%` in Pune), while SMAP/VCI captured Kharif 2023 break-monsoon stress (`41.0%–55.4%` affected) missed by seasonal rainfall sums. A spatial-holdout 4-band Sentinel-2 U-Net ablation (`Kappa=0.0101`, `mIoU=4.13%`) confirms single-season optical reflectance cannot replace hydro-meteorological fusion.
+Operational agricultural drought monitoring across monsoonal irrigation basins fails when optical anomalies trigger false alarms across coastal forests and canal commands, while seasonal rainfall totals miss mid-monsoon dry spells. We present **DroughtVision**, a cloud-native Google Earth Engine framework uniting Sentinel-2 Vegetation Condition Index (VCI) with Sentinel-1 SAR cloud recovery ($W=0.35$), MODIS spatial aridity ($W=0.25$), 30-year (`1991–2020`) CHIRPS Standardized Precipitation Index with IMERG V07 backup ($W=0.25$), and NASA SMAP soil wetness ($W=0.15$) under WorldCover masking, smooth dry-season Kharif carryover, and a **Trigger-1 rainfall gate**. Evaluated against Government of Maharashtra declarations (`2018`, `2021`, `2023`; $N=102$ districts, $N=1,053$ talukas), DroughtVision achieves district **ROC-AUC = `0.9096`** (Accuracy `85.29%`) and taluka **ROC-AUC = `0.8555`** (Accuracy `83.57%`), outperforming Optical-Only baselines (`0.5447` district, `0.5602` taluka; $p<0.0001$) while cutting canal false alarms from **`71.91%` to `17.98%`**. Sentinel-1 SAR recovered `14.49%` of cloudy pixels overall and `36.99%` during Kharif 2018, while SMAP and VCI captured Kharif 2023 break-monsoon stress missed by seasonal rainfall sums. A holdout Sentinel-2 U-Net (`Kappa=0.0101`) confirms optical reflectance alone cannot replace hydro-meteorological fusion.
 
 **Keywords:** Agricultural drought monitoring; Google Earth Engine; Sentinel-1 SAR cloud recovery; Standardized Precipitation Index; NASA SMAP; Manual for Drought Management; Maharashtra rain shadow.
 
@@ -456,22 +456,19 @@ def build_manuscript_docx(out_path: str):
     au.add_run("¹ Department of Artificial Intelligence and Data Science, K. J. Somaiya Institute of Technology, Sion, Mumbai 400022, Maharashtra, India\n")
     au.add_run("*Corresponding Author: shlokshedge03@gmail.com")
 
-    # Abstract (Concise <= 250 words per Irrigation and Drainage Author Guidelines)
+    # Abstract (Strictly <= 200 words per Irrigation and Drainage submission portal limit)
     h1("Abstract")
     doc.add_paragraph(
-        "Operational agricultural drought monitoring across monsoonal irrigation basins fails under two extremes: optical vegetation anomalies "
-        "trigger false alarms across coastal forests and irrigated canal commands, whereas seasonal rainfall totals miss mid-monsoon dry spells. "
-        "We present DroughtVision, a cloud-native Google Earth Engine framework integrating Sentinel-2 Vegetation Condition Index (VCI) with "
-        "Sentinel-1 SAR cloud-gap recovery (W = 0.35), MODIS MOD13A1 spatial aridity (W = 0.25), 30-year (1991–2020) CHIRPS Standardized "
-        "Precipitation Index with GPM IMERG V07 backup (W = 0.25), and NASA SMAP L4 soil wetness (W = 0.15) under ESA WorldCover masking, "
-        "smooth 20–100 mm dry-season Kharif carryover, and a Trigger-1 rainfall gate. Validated without circular leakage against Government of "
-        "Maharashtra drought declarations (2018, 2021, 2023; N = 102 district-years, N = 1,053 taluka-years), DroughtVision achieves "
-        "ROC-AUC = 0.9096 (Accuracy 85.29%) at district scale and 0.8555 (Accuracy 83.57%) after taluka hydro-zone/irrigation downscaling, "
-        "outperforming Optical-Only baselines (0.5447 district, 0.5602 taluka; McNemar p < 0.0001) while cutting irrigated canal false-alarm rates "
-        "from 71.91% to 17.98%. Sentinel-1 SAR recovered 14.49% of cloud-obscured pixels overall and 36.99% during cloudy Kharif 2018 "
-        "(99.78% in Pune), while SMAP/VCI isolated Kharif 2023 break-monsoon stress (41.0%–55.4% affected) missed by seasonal rainfall sums. "
-        "A spatial-holdout 4-band Sentinel-2 U-Net ablation (Kappa = 0.0101, mIoU = 4.13%) confirms single-season optical reflectance cannot "
-        "replace hydro-meteorological fusion."
+        "Operational agricultural drought monitoring across monsoonal irrigation basins fails when optical anomalies trigger false alarms across "
+        "coastal forests and canal commands, while seasonal rainfall totals miss mid-monsoon dry spells. We present DroughtVision, a cloud-native "
+        "Google Earth Engine framework uniting Sentinel-2 Vegetation Condition Index (VCI) with Sentinel-1 SAR cloud recovery (W = 0.35), MODIS "
+        "spatial aridity (W = 0.25), 30-year (1991–2020) CHIRPS Standardized Precipitation Index with IMERG V07 backup (W = 0.25), and NASA SMAP "
+        "soil wetness (W = 0.15) under WorldCover masking, smooth dry-season Kharif carryover, and a Trigger-1 rainfall gate. Evaluated against "
+        "Government of Maharashtra declarations (2018, 2021, 2023; N = 102 districts, N = 1,053 talukas), DroughtVision achieves district "
+        "ROC-AUC = 0.9096 (Accuracy 85.29%) and taluka ROC-AUC = 0.8555 (Accuracy 83.57%), outperforming Optical-Only baselines (0.5447 district, "
+        "0.5602 taluka; p < 0.0001) while cutting canal false alarms from 71.91% to 17.98%. Sentinel-1 SAR recovered 14.49% of cloudy pixels overall "
+        "and 36.99% during Kharif 2018, while SMAP and VCI captured Kharif 2023 break-monsoon stress missed by seasonal rainfall sums. A holdout "
+        "Sentinel-2 U-Net (Kappa = 0.0101) confirms optical reflectance alone cannot replace hydro-meteorological fusion."
     )
     kw = doc.add_paragraph()
     kw.add_run("Keywords: ").bold = True
