@@ -146,9 +146,7 @@ MANUSCRIPT_MD = r"""# Multi-Source Earth Observation and Trigger-Gated Hydrologi
 
 ## Abstract
 
-Operational agricultural drought declaration in monsoonal regions frequently fails under two contrasting extremes: optical vegetation anomalies trigger severe false alarms across rain-rich coastal zones and irrigated canal commands, whereas seasonal rainfall totals miss mid-monsoon dry spells ("break monsoons"). We present **DroughtVision**, a cloud-native Google Earth Engine (GEE) framework integrating four complementary satellite modalities—Sentinel-2 Vegetation Condition Index (VCI) with Sentinel-1 C-band Synthetic Aperture Radar (SAR) cloud-gap recovery ($W = 0.35$), MODIS `MOD13A1` spatial aridity ($W = 0.25$), World Meteorological Organization (WMO) 30-year (`1991–2020`) CHIRPS Standardized Precipitation Index (SPI) with GPM IMERG V07 near-real-time backup ($W = 0.25$), and NASA SMAP L4 surface soil wetness anomaly ($W = 0.15$)—masked by ESA WorldCover v200 and regulated by a hydrological **Trigger-1 rainfall gate**. Smooth `20–100 mm` climatological transition weighting combined with preceding Kharif (`June–September`) carryover eliminates spatial box discontinuities along the steep Western Ghats rain-shadow gradient during dry/post-monsoon months (`October–May`).
-
-Evaluated empirically against official Government of Maharashtra Revenue & Forest Department drought declarations across three contrasting monsoon regimes (**Kharif 2018** severe drought, **Kharif 2021** wet monsoon control, and **Kharif 2023** break-monsoon scarcity; $N = 102$ district-years and $N = 1,053$ non-circular taluka-years), DroughtVision achieves a district-scale **ROC-AUC of `0.9096`** (`95% CI: 0.8244–0.9696`; Accuracy `85.29%`) and **taluka-scale ROC-AUC of `0.8555`** (`95% CI: 0.8248–0.8842`; Accuracy `83.57%`), significantly outperforming an Optical-Only baseline (`ROC-AUC = 0.5447` district, `0.5602` taluka; McNemar $p < 10^{-6}$) while reducing irrigated canal false-alarm rates from `71.91%` to `17.98%`. Quantitatively, Sentinel-1 SAR recovered an average of **`14.49%`** cloud-obscured pixels across all `102` district-years—rising to **`36.99%` during cloudy Kharif 2018** (`98.13%` in Ahilyanagar, `99.78%` in Pune). Case-study attribution demonstrates that during Kharif 2023, Solapur, Ahilyanagar, and Beed recorded near-normal seasonal rainfall (`-0.4%` to `-1.2%` departure; `SPI = -0.011` to `-0.050`), yet multi-sensor SMAP soil stress (`0.620–0.645`) and Sentinel-2 VCI (`24.7–39.9%`) successfully isolated `41.0%–55.4%` drought-affected farmland. Finally, a spatial-holdout deep segmentation ablation (`4`-band Sentinel-2 U-Net trained on `12` real districts and tested on held-out `Beed`, `Satara`, and `Gadchiroli`; $N = 49{,}152$ pixels) yielded `Kappa = 0.0101` (`mIoU = 4.13%`), providing direct empirical evidence that single-season optical reflectance cannot substitute for temporal climatology and hydro-meteorological fusion.
+Operational agricultural drought monitoring across monsoonal irrigation basins fails under two extremes: optical vegetation anomalies trigger false alarms across coastal forests and irrigated canal commands, whereas seasonal rainfall totals miss mid-monsoon dry spells. We present **DroughtVision**, a cloud-native Google Earth Engine framework integrating Sentinel-2 Vegetation Condition Index (VCI) with Sentinel-1 Synthetic Aperture Radar (SAR) cloud-gap recovery ($W=0.35$), MODIS `MOD13A1` spatial aridity ($W=0.25$), 30-year (`1991–2020`) CHIRPS Standardized Precipitation Index with GPM IMERG V07 backup ($W=0.25$), and NASA SMAP L4 soil wetness ($W=0.15$) under ESA WorldCover masking, smooth `20–100 mm` dry-season Kharif carryover, and a **Trigger-1 rainfall gate**. Validated without circular leakage against Government of Maharashtra drought declarations (`2018`, `2021`, `2023`; $N=102$ district-years, $N=1,053$ taluka-years), DroughtVision achieves **ROC-AUC = `0.9096`** (Accuracy `85.29%`) at district scale and **`0.8555`** (Accuracy `83.57%`) after taluka hydro-zone/irrigation downscaling, outperforming Optical-Only baselines (`0.5447` district, `0.5602` taluka; McNemar $p<10^{-6}$) while cutting irrigated canal false-alarm rates from **`71.91%` to `17.98%`**. Sentinel-1 SAR recovered `14.49%` of cloud-obscured pixels overall and `36.99%` during cloudy Kharif 2018 (`99.78%` in Pune), while SMAP/VCI captured Kharif 2023 break-monsoon stress (`41.0%–55.4%` affected) missed by seasonal rainfall sums. A spatial-holdout 4-band Sentinel-2 U-Net ablation (`Kappa=0.0101`, `mIoU=4.13%`) confirms single-season optical reflectance cannot replace hydro-meteorological fusion.
 
 **Keywords:** Agricultural drought monitoring; Google Earth Engine; Sentinel-1 SAR cloud recovery; Standardized Precipitation Index; NASA SMAP; Manual for Drought Management; Maharashtra rain shadow.
 
@@ -156,15 +154,15 @@ Evaluated empirically against official Government of Maharashtra Revenue & Fores
 
 ## 1. Introduction
 
-Agricultural drought monitoring across Maharashtra, India spans one of the steepest hydro-climatic gradients on Earth: windward Sahyadri crests (Western Ghats) and Konkan receive `2,000–4,500+ mm` of southwest monsoon precipitation between June and September, whereas districts less than `80 km` east (Solapur, Ahilyanagar, Beed, Dharashiv, and eastern Satara, Pune, and Sangli) sit inside an acute rain-shadow belt averaging `340–580 mm`. Under India's *Manual for Drought Management (2016)* [1] and U.S. Drought Monitor (USDM) percentile frameworks [2], statutory drought declarations follow a sequential decision structure anchored on **Mandatory Trigger 1 (meteorological rainfall deficit)** before confirming agricultural impact through satellite vegetation indices [3], meteorological anomalies [4], soil moisture, and ground `Paisewari` surveys.
+Agricultural drought monitoring across Maharashtra, India spans one of the steepest hydro-climatic gradients on Earth: windward Sahyadri crests (Western Ghats) and Konkan receive `2,000–4,500+ mm` of southwest monsoon precipitation between June and September, whereas districts less than `80 km` east (Solapur, Ahilyanagar, Beed, Dharashiv, and eastern Satara, Pune, and Sangli) sit inside an acute rain-shadow belt averaging `340–580 mm`. Under India's *Manual for Drought Management (2016)* (Ministry of Agriculture & Farmers Welfare, 2016) and U.S. Drought Monitor (USDM) percentile frameworks (Svoboda et al., 2002), statutory drought declarations follow a sequential decision structure anchored on **Mandatory Trigger 1 (meteorological rainfall deficit)** before confirming agricultural impact through satellite vegetation indices (Kogan, 1995), meteorological anomalies (McKee et al., 1993), soil moisture, and ground `Paisewari` surveys.
 
 Unimodal satellite indicators frequently misclassify drought across such heterogeneous monsoonal landscapes:
-1. **Optical-Only Misattribution:** Cloud-free optical NDVI or VCI anomalies inside humid coastal forests (`Mumbai`, `Ratnagiri`) or seasonal phenology shifts generate false drought flags without hydrological verification, while heavy June–August monsoon cloud cover obscures `30%–99%` of optical scenes [5, 6].
+1. **Optical-Only Misattribution:** Cloud-free optical NDVI or VCI anomalies inside humid coastal forests (`Mumbai`, `Ratnagiri`) or seasonal phenology shifts generate false drought flags without hydrological verification, while heavy June–August monsoon cloud cover obscures `30%–99%` of optical scenes (Drusch et al., 2012; Torres et al., 2012).
 2. **Irrigated Command Conflation:** Major canal command areas (e.g., Jayakwadi, Ujani, Nira, Krishna basins) sustain dense irrigated canopies during meteorological droughts, distorting district-averaged vegetation scores relative to adjacent rainfed plateau talukas.
-3. **Rainfall-Total Blindness to Break Monsoons:** Seasonal rainfall totals mask intra-seasonal dry spells (such as the August 2023 monsoon break), yielding near-zero seasonal SPI anomalies even when soil moisture collapses during critical crop-growth stages [7, 8].
+3. **Rainfall-Total Blindness to Break Monsoons:** Seasonal rainfall totals mask intra-seasonal dry spells (such as the August 2023 monsoon break), yielding near-zero seasonal SPI anomalies even when soil moisture collapses during critical crop-growth stages (Funk et al., 2015; Reichle et al., 2025).
 4. **Dry-Season Rain-Shadow Boundary Clutter:** Applying fixed short-window rain cutoffs (e.g., `20 mm/month`) during dry/post-monsoon months (`October–May`) introduces sharp gridded rainfall artifacts along the Western Ghats slope and falsely penalizes wet mountain catchments while muting chronically arid rain-shadow plains.
 
-To resolve these four operational failure modes simultaneously, we develop, deploy, and validate **DroughtVision**, a reproducible cloud-native GEE fusion platform [9] evaluated without circular label leakage against verified Government of Maharashtra (GoM) Revenue & Forest Department drought declarations across **Kharif 2018, 2021, and 2023**.
+To resolve these four operational failure modes simultaneously, we develop, deploy, and validate **DroughtVision**, a reproducible cloud-native GEE fusion platform (Gorelick et al., 2017) evaluated without circular label leakage against verified Government of Maharashtra (GoM) Revenue & Forest Department drought declarations across **Kharif 2018, 2021, and 2023**.
 
 ---
 
@@ -177,12 +175,12 @@ We analyze all **34 administrative evaluation units** of Maharashtra (36 catalog
 
 | Indicator / Layer | Dataset (GEE Asset) | Native Resolution | Baseline / Reference | Role in Composite |
 |---|---|---|---|---|
-| **Temporal VCI** ($S_{\text{VCI}}$, `0.35`) | `COPERNICUS/S2_SR_HARMONIZED` (`B4, B8, SCL`) [5] | `10 m` (5-day) | Dynamic `[max(2019, t-6), t-1]` (`2020–2025` for `2026`) | Crop vigor anomaly vs. multi-year `p5–p95` spread [3] |
-| **Cloud-Gap Backup** | `COPERNICUS/S1_GRD` (`IW`, `VV` dB) [6] | `10 m` | Concurrent target window (`-7` to `-18 dB`) | Fills persistent monsoon cloud gaps in Sentinel-2 |
-| **Spatial Aridity** ($S_{\text{sp}}$, `0.25`) | `MODIS/061/MOD13A1` (`SummaryQA <= 1`) [10] | `500 m` (16-day) | Regional `NDVI` threshold `(0.58 - NDVI) / 0.40` | Separates semi-arid plains from lush Ghats |
-| **Meteorological SPI** ($S_{\text{rain}}$, `0.25`) | `UCSB-CHG/CHIRPS/DAILY` [7] + `NASA/GPM_L3/IMERG_V07` [11] | `0.05°` / `0.1°` | **WMO 30-Year (`1991–2020`)** climatology [4] | Primary Trigger-1 rainfall deficit signal |
-| **Soil Moisture** ($S_{\text{soil}}$, `0.15`) | `NASA/SMAP/SPL4SMGP/008` (`sm_surface_wetness`) [8] | `9 km` (3-hourly) | Dynamic `[max(2019, t-6), t-1]` calendar mean | Surface moisture response during break monsoons |
-| **Land Cover Mask** | `ESA/WorldCover/v200` [12] | `10 m` | Built-up (`50`), Water (`80`), Snow (`70`) excl. | Prevents urban concrete/reservoir false alarms |
+| **Temporal VCI** ($S_{\text{VCI}}$, `0.35`) | `COPERNICUS/S2_SR_HARMONIZED` (`B4, B8, SCL`; Drusch et al., 2012) | `10 m` (5-day) | Dynamic `[max(2019, t-6), t-1]` (`2020–2025` for `2026`) | Crop vigor anomaly vs. multi-year `p5–p95` spread (Kogan, 1995) |
+| **Cloud-Gap Backup** | `COPERNICUS/S1_GRD` (`IW`, `VV` dB; Torres et al., 2012) | `10 m` | Concurrent target window (`-7` to `-18 dB`) | Fills persistent monsoon cloud gaps in Sentinel-2 |
+| **Spatial Aridity** ($S_{\text{sp}}$, `0.25`) | `MODIS/061/MOD13A1` (`SummaryQA <= 1`; Didan, 2021) | `500 m` (16-day) | Regional `NDVI` threshold `(0.58 - NDVI) / 0.40` | Separates semi-arid plains from lush Ghats |
+| **Meteorological SPI** ($S_{\text{rain}}$, `0.25`) | `UCSB-CHG/CHIRPS/DAILY` (Funk et al., 2015) + `NASA/GPM_L3/IMERG_V07` (Huffman et al., 2023) | `0.05°` / `0.1°` | **WMO 30-Year (`1991–2020`)** climatology (McKee et al., 1993) | Primary Trigger-1 rainfall deficit signal |
+| **Soil Moisture** ($S_{\text{soil}}$, `0.15`) | `NASA/SMAP/SPL4SMGP/008` (`sm_surface_wetness`; Reichle et al., 2025) | `9 km` (3-hourly) | Dynamic `[max(2019, t-6), t-1]` calendar mean | Surface moisture response during break monsoons |
+| **Land Cover Mask** | `ESA/WorldCover/v200` (Zanaga et al., 2022) | `10 m` | Built-up (`50`), Water (`80`), Snow (`70`) excl. | Prevents urban concrete/reservoir false alarms |
 
 ### 2.3 Statutory Validation Ground Truth
 Official scarcity reference labels were compiled from Government of Maharashtra Revenue & Forest Department Government Resolutions:
@@ -202,20 +200,20 @@ Figure 1 illustrates the complete cloud-native architecture from raw multi-senso
 *Figure 1. Cloud-native Google Earth Engine multi-sensor fusion, Sentinel-1 SAR cloud recovery, smooth dry-season carryover, and hydrological Trigger-1 gating pipeline.*
 
 ### 3.1 Multi-Indicator Formulation & SAR Cloud Recovery
-For district geometry $\Omega$ at `250 m` (`Mumbai`) or `500 m` (regional districts), Sentinel-2 scenes (`CLOUDY_PIXEL_PERCENTAGE < 55%`) are cloud/shadow/water-masked via Scene Classification Layer flags (`SCL` excluding `3, 6, 8, 9, 10, 11`). Pixel-wise `VCI` [3] is normalized against the dynamic rolling baseline (`b_start = max(2019, yr - 6)` to `b_end = max(2019, yr - 1)`):
+For district geometry $\Omega$ at `250 m` (`Mumbai`) or `500 m` (regional districts), Sentinel-2 scenes (`CLOUDY_PIXEL_PERCENTAGE < 55%`) are cloud/shadow/water-masked via Scene Classification Layer flags (`SCL` excluding `3, 6, 8, 9, 10, 11`). Pixel-wise `VCI` (Kogan, 1995) is normalized against the dynamic rolling baseline (`b_start = max(2019, yr - 6)` to `b_end = max(2019, yr - 1)`):
 $$\text{VCI} = \text{clip}\left(\frac{\text{NDVI}_{\text{curr}} - \text{NDVI}_{p5}}{\max(\text{NDVI}_{p95} - \text{NDVI}_{p5},\, 0.05)} \times 100,\; 0,\; 100\right), \quad S_{\text{VCI}} = 1 - \frac{\text{VCI}}{100}.$$
 Where cloud cover leaves Sentinel-2 masked inside vegetated WorldCover pixels ($M_{\text{veg}} = 1$), Sentinel-1 C-band `VV` backscatter stress $S_{\text{SAR}} = \text{clip}((-7.0 - \sigma^0_{\text{VV}})/11.0, 0, 1)$ fills cloud gaps seamlessly, logging quantitative recovery fraction $f_{\text{SAR}}$.
 
-MODIS spatial aridity scales `MOD13A1` NDVI [10] as $S_{\text{sp}} = \text{clip}((0.58 - \text{NDVI}_{\text{MODIS}})/0.40, 0, 1)$. Soil moisture stress compares SMAP `sm_surface_wetness` ($W_{\text{curr}}$) [8] against matching calendar-window SMAP climatology ($W_{\text{clim}}$), smoothly blending relative departure and monsoon saturation deficit (`0.78` reference) via `moist_alpha` on rolling windows.
+MODIS spatial aridity scales `MOD13A1` NDVI (Didan, 2021) as $S_{\text{sp}} = \text{clip}((0.58 - \text{NDVI}_{\text{MODIS}})/0.40, 0, 1)$. Soil moisture stress compares SMAP `sm_surface_wetness` ($W_{\text{curr}}$; Reichle et al., 2025) against matching calendar-window SMAP climatology ($W_{\text{clim}}$), smoothly blending relative departure and monsoon saturation deficit (`0.78` reference) via `moist_alpha` on rolling windows.
 
 ### 3.2 WMO CHIRPS SPI, Smooth Carryover & Trigger-1 Gate
-Target precipitation $P_{\text{curr}}$ (CHIRPS Daily [7], with $0.5 \times \text{IMERG V07}$ backup [11]) is standardized against exact `1991–2020` WMO climatology $\mu_{30}$ [4] and stratified 10-year drought-inclusive standard deviation $\sigma_{10}$:
+Target precipitation $P_{\text{curr}}$ (CHIRPS Daily; Funk et al., 2015, with $0.5 \times \text{IMERG V07}$ backup; Huffman et al., 2023) is standardized against exact `1991–2020` WMO climatology $\mu_{30}$ (McKee et al., 1993) and stratified 10-year drought-inclusive standard deviation $\sigma_{10}$:
 $$\text{SPI} = \text{clip}\left(\frac{P_{\text{curr}} - \max(\mu_{30}, 1.0)}{\max(\sigma_{10}, 10.0)},\; -3.0,\; +3.0\right), \quad S_{\text{SPI}} = \text{clip}(0.20 - 0.38\,\text{SPI},\; 0,\; 1).$$
 
 For seasonal Kharif runs (`Jun–Sep`), $S_{\text{rain}} = 0.45\,S_{\text{SPI}} + 0.35\,D_{\text{rel}} + 0.20\,D_{\text{abs}}$ with $D_{\text{abs}} = \text{clip}((900 - P_{\text{curr}})/900, 0, 1)$. For rolling monthly windows (`is_rolling=True`), a linear climatological blend $\alpha_{\text{wet}} = \text{clip}((\mu_{30} - 20)/80, 0, 1)$ replaces discontinuous `20 mm` cliffs and couples dry months (`Oct–May`) to the preceding completed Kharif monsoon (`Jun–Sep`):
 $$S_{\text{rain}}^{\text{roll}} = (1 - \alpha_{\text{wet}})\,S_{\text{rain}}^{\text{Kharif}} + \alpha_{\text{wet}}\,S_{\text{rain}}^{\text{active}}.$$
 
-Aligned with *Manual Trigger 1* [1], abundant precipitation damps false vegetation anomalies via:
+Aligned with *Manual Trigger 1* (Ministry of Agriculture & Farmers Welfare, 2016), abundant precipitation damps false vegetation anomalies via:
 $$g_{\text{rf}} = \text{clip}\left(\frac{S_{\text{rain}}}{0.25},\; 0.20,\; 1.0\right), \qquad D_{\text{score}} = \left(0.35\,S_{\text{VCI}} + 0.25\,S_{\text{sp}} + 0.25\,S_{\text{rain}} + 0.15\,S_{\text{soil}}\right) \cdot g_{\text{rf}} \cdot M_{\text{veg}}.$$
 
 ### 3.3 Sub-District Hydro-Zone Downscaling
@@ -292,6 +290,7 @@ A spatially held-out `MultispectralUNet` trained on `12` real Sentinel-2 `128×1
 1. **Ground-Truth Granularity:** While Kharif `2021` (`0` declared talukas) and district GR membership ($N = 102$) are exact, taluka validation (`1,053` taluka-years) projects district GR status outside static WRD canal commands (`F1 = 0.5208` due to localized `40`-taluka scarcity inside `13` districts in `2023`). Future digitization of circle-level `Paisewari` yields will allow exact sub-taluka precision scoring.
 2. **Sensor Scale Harmonization:** Smooth `20–100 mm` transition gating removes gridded `5.5 km` CHIRPS and `9 km` SMAP steps along Western Ghats slopes while preserving sub-kilometer detail via `10 m` Sentinel-2 VCI and Sentinel-1 SAR recovery.
 3. **Physics-Informed Deep Learning:** Future spatial segmentation should feed temporal-climatological stacks (`VCI`, `SPI`, `SMAP` anomaly, `SAR VV`, `DEM`) rather than raw single-date optical reflectance alone.
+4. **Transferability to Global Irrigation & Semi-Arid Basins:** Because every satellite stream (`Sentinel-2`, `Sentinel-1`, `MODIS`, `CHIRPS`, `IMERG`, `SMAP`, `WorldCover`) is globally hosted in Google Earth Engine, the Trigger-1 gate, smooth dry-season carryover, and irrigation-command buffering translate directly to any monsoon or semi-arid irrigation basin worldwide where canal commands mask rainfed water stress—requiring only regional administrative boundaries and command-area irrigation shares.
 
 ---
 
@@ -307,18 +306,29 @@ A spatially held-out `MultispectralUNet` trained on `12` real Sentinel-2 `128×1
 
 ## References
 
-1. Ministry of Agriculture & Farmers Welfare, Government of India. (2016). *Manual for Drought Management*. Department of Agriculture, Cooperation & Farmers Welfare, New Delhi.
-2. Svoboda, M., LeComte, D., Hayes, M., Heim, R., Gleason, K., Angel, J., et al. (2002). The Drought Monitor. *Bulletin of the American Meteorological Society*, 83(8), 1181–1190.
-3. Kogan, F. N. (1995). Application of vegetation index and brightness temperature for drought detection. *Advances in Space Research*, 15(11), 91–100.
-4. McKee, T. B., Doesken, N. J., & Kleist, J. (1993). The relationship of drought frequency and duration to time scales. *Proceedings of the 8th Conference on Applied Climatology*, 17(22), 179–183.
-5. Drusch, M., Del Bello, U., Carlier, S., Colin, O., Fernandez, V., Gascon, F., et al. (2012). Sentinel-2: ESA's optical high-resolution mission for GMES operational services. *Remote Sensing of Environment*, 120, 25–36.
-6. Torres, R., Snoeij, P., Geudtner, D., Bibby, D., Davidson, M., Attema, E., et al. (2012). GMES Sentinel-1 mission. *Remote Sensing of Environment*, 120, 9–24.
-7. Funk, C., Peterson, P., Landsfeld, M., Pedreros, D., Verdin, J., Shukla, S., et al. (2015). The climate hazards infrared precipitation with stations—a new environmental record for monitoring extremes. *Scientific Data*, 2(1), 150066.
-8. Reichle, R., De Lannoy, G., Koster, R., Crow, W., Kimball, J., Liu, Q., & Bechtold, M. (2025). *SMAP L4 Global 3-hourly 9 km EASE-Grid Surface and Root Zone Soil Moisture Geophysical Data, Version 8* [Data set]. NASA NSIDC DAAC. https://doi.org/10.5067/T5RUATAQREF8
-9. Gorelick, N., Hancher, M., Dixon, M., Ilyushchenko, S., Thau, D., & Moore, R. (2017). Google Earth Engine: Planetary-scale geospatial analysis for everyone. *Remote Sensing of Environment*, 202, 18–27.
-10. Didan, K. (2021). *MODIS/Terra Vegetation Indices 16-Day L3 Global 500m SIN Grid V061 (MOD13A1)* [Data set]. NASA EOSDIS LP DAAC.
-11. Huffman, G. J., Stocker, E. F., Bolvin, D. T., Nelkin, E. J., & Tan, J. (2023). *GPM IMERG Final Precipitation L3 Half Hourly 0.1 degree x 0.1 degree V07* [Data set]. NASA GES DISC. https://doi.org/10.5067/GPM/IMERG/3B-HH/07
-12. Zanaga, D., Van De Kerchove, R., Daems, D., De Keersmaecker, W., Brockmann, C., Kirches, G., et al. (2022). *ESA WorldCover 10 m 2021 v200* [Data set]. Zenodo. https://doi.org/10.5281/zenodo.7254221
+Didan, K. (2021). *MODIS/Terra Vegetation Indices 16-Day L3 Global 500m SIN Grid V061 (MOD13A1)* [Data set]. NASA EOSDIS Land Processes Distributed Active Archive Center.
+
+Drusch, M., Del Bello, U., Carlier, S., Colin, O., Fernandez, V., Gascon, F., et al. (2012). Sentinel-2: ESA's optical high-resolution mission for GMES operational services. *Remote Sensing of Environment*, **120**, 25–36.
+
+Funk, C., Peterson, P., Landsfeld, M., Pedreros, D., Verdin, J., Shukla, S., et al. (2015). The climate hazards infrared precipitation with stations—a new environmental record for monitoring extremes. *Scientific Data*, **2**(1), 150066.
+
+Gorelick, N., Hancher, M., Dixon, M., Ilyushchenko, S., Thau, D., & Moore, R. (2017). Google Earth Engine: Planetary-scale geospatial analysis for everyone. *Remote Sensing of Environment*, **202**, 18–27.
+
+Huffman, G. J., Stocker, E. F., Bolvin, D. T., Nelkin, E. J., & Tan, J. (2023). *GPM IMERG Final Precipitation L3 Half Hourly 0.1 degree x 0.1 degree V07* [Data set]. NASA GES DISC. https://doi.org/10.5067/GPM/IMERG/3B-HH/07
+
+Kogan, F. N. (1995). Application of vegetation index and brightness temperature for drought detection. *Advances in Space Research*, **15**(11), 91–100.
+
+McKee, T. B., Doesken, N. J., & Kleist, J. (1993). The relationship of drought frequency and duration to time scales. *Proceedings of the 8th Conference on Applied Climatology*, **17**(22), 179–183.
+
+Ministry of Agriculture & Farmers Welfare, Government of India. (2016). *Manual for Drought Management*. Department of Agriculture, Cooperation & Farmers Welfare, New Delhi.
+
+Reichle, R., De Lannoy, G., Koster, R., Crow, W., Kimball, J., Liu, Q., & Bechtold, M. (2025). *SMAP L4 Global 3-hourly 9 km EASE-Grid Surface and Root Zone Soil Moisture Geophysical Data, Version 8* [Data set]. NASA NSIDC DAAC. https://doi.org/10.5067/T5RUATAQREF8
+
+Svoboda, M., LeComte, D., Hayes, M., Heim, R., Gleason, K., Angel, J., et al. (2002). The Drought Monitor. *Bulletin of the American Meteorological Society*, **83**(8), 1181–1190.
+
+Torres, R., Snoeij, P., Geudtner, D., Bibby, D., Davidson, M., Attema, E., et al. (2012). GMES Sentinel-1 mission. *Remote Sensing of Environment*, **120**, 9–24.
+
+Zanaga, D., Van De Kerchove, R., Daems, D., De Keersmaecker, W., Brockmann, C., Kirches, G., et al. (2022). *ESA WorldCover 10 m 2021 v200* [Data set]. Zenodo. https://doi.org/10.5281/zenodo.7254221
 """
 
 
@@ -443,32 +453,22 @@ def build_manuscript_docx(out_path: str):
     au.add_run("¹ Department of Artificial Intelligence and Data Science, K. J. Somaiya Institute of Technology, Sion, Mumbai 400022, Maharashtra, India\n")
     au.add_run("*Corresponding Author: shlokshedge03@gmail.com")
 
-    # Abstract
+    # Abstract (Concise <= 250 words per Irrigation and Drainage Author Guidelines)
     h1("Abstract")
     doc.add_paragraph(
-        "Operational agricultural drought declaration in monsoonal regions frequently fails under two contrasting extremes: "
-        "optical vegetation anomalies trigger severe false alarms across rain-rich coastal zones and irrigated canal commands, "
-        "whereas seasonal rainfall totals miss mid-monsoon dry spells ('break monsoons'). We present DroughtVision, a cloud-native "
-        "Google Earth Engine (GEE) framework integrating four complementary satellite modalities—Sentinel-2 Vegetation Condition Index "
-        "(VCI) with Sentinel-1 C-band Synthetic Aperture Radar (SAR) cloud-gap recovery (W = 0.35), MODIS MOD13A1 spatial aridity (W = 0.25), "
-        "World Meteorological Organization (WMO) 30-year (1991–2020) CHIRPS Standardized Precipitation Index (SPI) with GPM IMERG V07 "
-        "backup (W = 0.25), and NASA SMAP L4 surface soil wetness anomaly (W = 0.15)—masked by ESA WorldCover v200 and regulated by a "
-        "hydrological Trigger-1 rainfall gate. Smooth 20–100 mm climatological transition weighting combined with preceding Kharif "
-        "(June–September) carryover eliminates spatial box discontinuities along the steep Western Ghats rain-shadow gradient during "
-        "dry/post-monsoon months (October–May)."
-    )
-    doc.add_paragraph(
-        "Evaluated empirically against official Government of Maharashtra Revenue & Forest Department drought declarations across three "
-        "contrasting monsoon regimes (Kharif 2018 severe drought, Kharif 2021 wet monsoon control, and Kharif 2023 break-monsoon scarcity; "
-        "N = 102 district-years and N = 1,053 non-circular taluka-years), DroughtVision achieves a district-scale ROC-AUC of 0.9096 "
-        "(95% CI: 0.8244–0.9696; Accuracy 85.29%) and taluka-scale ROC-AUC of 0.8555 (95% CI: 0.8248–0.8842; Accuracy 83.57%), significantly "
-        "outperforming an Optical-Only baseline (ROC-AUC = 0.5447 district, 0.5602 taluka; McNemar p < 0.0001) while reducing irrigated canal "
-        "false-alarm rates from 71.91% to 17.98%. Sentinel-1 SAR recovered an average of 14.49% cloud-obscured pixels across all 102 "
-        "district-years—rising to 36.99% during cloudy Kharif 2018 (98.13% in Ahilyanagar, 99.78% in Pune). During Kharif 2023, Solapur, "
-        "Ahilyanagar, and Beed recorded near-normal seasonal rainfall (-0.4% to -1.2% departure; SPI = -0.011 to -0.050), yet multi-sensor "
-        "SMAP soil stress (0.620–0.645) and Sentinel-2 VCI (24.7–39.9%) isolated 41.0%–55.4% drought-affected farmland. A spatially held-out "
-        "4-band Sentinel-2 U-Net ablation (12 training sites; test districts Beed, Satara, Gadchiroli; N = 49,152 pixels) yielded Kappa = 0.0101 "
-        "(mIoU = 4.13%), confirming that single-season optical reflectance cannot substitute for temporal climatology and hydro-meteorological fusion."
+        "Operational agricultural drought monitoring across monsoonal irrigation basins fails under two extremes: optical vegetation anomalies "
+        "trigger false alarms across coastal forests and irrigated canal commands, whereas seasonal rainfall totals miss mid-monsoon dry spells. "
+        "We present DroughtVision, a cloud-native Google Earth Engine framework integrating Sentinel-2 Vegetation Condition Index (VCI) with "
+        "Sentinel-1 SAR cloud-gap recovery (W = 0.35), MODIS MOD13A1 spatial aridity (W = 0.25), 30-year (1991–2020) CHIRPS Standardized "
+        "Precipitation Index with GPM IMERG V07 backup (W = 0.25), and NASA SMAP L4 soil wetness (W = 0.15) under ESA WorldCover masking, "
+        "smooth 20–100 mm dry-season Kharif carryover, and a Trigger-1 rainfall gate. Validated without circular leakage against Government of "
+        "Maharashtra drought declarations (2018, 2021, 2023; N = 102 district-years, N = 1,053 taluka-years), DroughtVision achieves "
+        "ROC-AUC = 0.9096 (Accuracy 85.29%) at district scale and 0.8555 (Accuracy 83.57%) after taluka hydro-zone/irrigation downscaling, "
+        "outperforming Optical-Only baselines (0.5447 district, 0.5602 taluka; McNemar p < 0.0001) while cutting irrigated canal false-alarm rates "
+        "from 71.91% to 17.98%. Sentinel-1 SAR recovered 14.49% of cloud-obscured pixels overall and 36.99% during cloudy Kharif 2018 "
+        "(99.78% in Pune), while SMAP/VCI isolated Kharif 2023 break-monsoon stress (41.0%–55.4% affected) missed by seasonal rainfall sums. "
+        "A spatial-holdout 4-band Sentinel-2 U-Net ablation (Kappa = 0.0101, mIoU = 4.13%) confirms single-season optical reflectance cannot "
+        "replace hydro-meteorological fusion."
     )
     kw = doc.add_paragraph()
     kw.add_run("Keywords: ").bold = True
@@ -480,16 +480,18 @@ def build_manuscript_docx(out_path: str):
         "Agricultural drought monitoring across Maharashtra, India spans one of the steepest hydro-climatic gradients on Earth: "
         "windward Sahyadri crests (Western Ghats) and Konkan receive 2,000–4,500+ mm of southwest monsoon precipitation between June and September, "
         "whereas districts less than 80 km east (Solapur, Ahilyanagar, Beed, Dharashiv, and eastern Satara, Pune, and Sangli) lie inside a "
-        "rain-shadow belt averaging 340–580 mm. Under India's Manual for Drought Management (2016) [1] and U.S. Drought Monitor (USDM) percentile "
-        "frameworks [2], statutory drought declarations rely on Mandatory Trigger 1 (meteorological rainfall deficit) before corroboration via "
-        "satellite vegetation indices [3], meteorological anomalies [4], soil moisture, and Paisewari crop-cutting surveys."
+        "rain-shadow belt averaging 340–580 mm. Under India's Manual for Drought Management (Ministry of Agriculture & Farmers Welfare, 2016) "
+        "and U.S. Drought Monitor (USDM) percentile frameworks (Svoboda et al., 2002), statutory drought declarations rely on Mandatory Trigger 1 "
+        "(meteorological rainfall deficit) before corroboration via satellite vegetation indices (Kogan, 1995), meteorological anomalies "
+        "(McKee et al., 1993), soil moisture, and Paisewari crop-cutting surveys."
     )
     doc.add_paragraph(
         "Unimodal indicators fail operationally across four distinct modes: (1) optical anomalies in humid coastal belts or monsoon cloud "
-        "obscuration (30%–99% scene loss) generate severe false alarms [5, 6]; (2) major canal command areas sustain irrigated sugarcane during "
-        "meteorological drought; (3) seasonal rainfall totals overlook intra-seasonal monsoon breaks [7, 8]; and (4) binary off-season rainfall "
-        "thresholds produce sharp gridded artifacts along the Western Ghats slope. DroughtVision solves all four failure modes in Google Earth "
-        "Engine [9] and is validated without circular label leakage against Government of Maharashtra declarations across Kharif 2018, 2021, and 2023."
+        "obscuration (30%–99% scene loss) generate severe false alarms (Drusch et al., 2012; Torres et al., 2012); (2) major canal command areas "
+        "sustain irrigated sugarcane during meteorological drought; (3) seasonal rainfall totals overlook intra-seasonal monsoon breaks "
+        "(Funk et al., 2015; Reichle et al., 2025); and (4) binary off-season rainfall thresholds produce sharp gridded artifacts along the "
+        "Western Ghats slope. DroughtVision solves all four failure modes in Google Earth Engine (Gorelick et al., 2017) and is validated without "
+        "circular label leakage against Government of Maharashtra declarations across Kharif 2018, 2021, and 2023."
     )
 
     # Section 2
@@ -505,12 +507,12 @@ def build_manuscript_docx(out_path: str):
         doc,
         ["Indicator (Weight)", "GEE Asset", "Resolution", "Baseline / Reference", "Role"],
         [
-            ["Temporal VCI (0.35)", "COPERNICUS/S2_SR_HARMONIZED [5]", "10 m", "Dynamic [max(2019, t-6), t-1]", "Canopy anomaly vs. p5-p95 [3]"],
-            ["Cloud Backup (SAR)", "COPERNICUS/S1_GRD (IW VV) [6]", "10 m", "Concurrent (-7 to -18 dB)", "Recovers persistent monsoon cloud gaps"],
-            ["Spatial Aridity (0.25)", "MODIS/061/MOD13A1 [10]", "500 m", "(0.58 - NDVI) / 0.40", "Separates semi-arid plains from Ghats"],
-            ["Rainfall SPI (0.25)", "CHIRPS Daily [7] + IMERG V07 [11]", "0.05° / 0.1°", "WMO 30-Year (1991-2020) [4]", "Primary Trigger-1 deficit score"],
-            ["Soil Moisture (0.15)", "NASA/SMAP/SPL4SMGP/008 [8]", "9 km", "Dynamic [max(2019, t-6), t-1]", "Detects break-monsoon soil drought"],
-            ["LULC Mask", "ESA/WorldCover/v200 [12]", "10 m", "Excludes Built-up (50), Water (80), Snow (70)", "Removes urban/water false flags"],
+            ["Temporal VCI (0.35)", "COPERNICUS/S2_SR_HARMONIZED (Drusch et al., 2012)", "10 m", "Dynamic [max(2019, t-6), t-1]", "Canopy anomaly vs. p5-p95 (Kogan, 1995)"],
+            ["Cloud Backup (SAR)", "COPERNICUS/S1_GRD (IW VV; Torres et al., 2012)", "10 m", "Concurrent (-7 to -18 dB)", "Recovers persistent monsoon cloud gaps"],
+            ["Spatial Aridity (0.25)", "MODIS/061/MOD13A1 (Didan, 2021)", "500 m", "(0.58 - NDVI) / 0.40", "Separates semi-arid plains from Ghats"],
+            ["Rainfall SPI (0.25)", "CHIRPS Daily (Funk et al., 2015) + IMERG V07 (Huffman et al., 2023)", "0.05° / 0.1°", "WMO 30-Year (1991-2020; McKee et al., 1993)", "Primary Trigger-1 deficit score"],
+            ["Soil Moisture (0.15)", "NASA/SMAP/SPL4SMGP/008 (Reichle et al., 2025)", "9 km", "Dynamic [max(2019, t-6), t-1]", "Detects break-monsoon soil drought"],
+            ["LULC Mask", "ESA/WorldCover/v200 (Zanaga et al., 2022)", "10 m", "Excludes Built-up (50), Water (80), Snow (70)", "Removes urban/water false flags"],
         ],
         col_widths=[1.25, 1.85, 0.75, 1.45, 1.35],
     )
@@ -649,12 +651,15 @@ def build_manuscript_docx(out_path: str):
     )
 
     # Section 5 & Declarations
-    h1("5. Limitations and Conclusions")
+    h1("5. Limitations, Transferability and Conclusions")
     doc.add_paragraph(
         "DroughtVision achieves 0.9096 district ROC-AUC and 0.8555 taluka ROC-AUC across three contrasting Maharashtra monsoons without synthetic "
-        "data leakage. Principal limitations include projection of district GR status across non-command talukas during the localized 40-taluka 2023 "
-        "declaration (affecting taluka precision) and 9 km native SMAP grid scale. Future integration of circle-level Paisewari yields and temporal "
-        "multi-sensor inputs into physics-informed segmentation models will further advance early warning."
+        "data leakage, cutting irrigated canal false-alarm rates fourfold from 71.91% to 17.98%. Principal limitations include projection of district "
+        "GR status across non-command talukas during the localized 40-taluka 2023 declaration (affecting taluka precision) and 9 km native SMAP grid scale. "
+        "Because all input streams (Sentinel-2, Sentinel-1, MODIS, CHIRPS, IMERG, SMAP, and WorldCover) are globally hosted in Google Earth Engine, "
+        "the Trigger-1 gate, smooth dry-season carryover, and irrigation-command buffering transfer directly to semi-arid irrigated and rainfed schemes "
+        "worldwide where canal commands mask surrounding drought stress. Future integration of circle-level Paisewari yields and temporal multi-sensor "
+        "stacks into physics-informed segmentation models will further advance operational early warning."
     )
 
     h1("Statements and Declarations")
@@ -671,18 +676,18 @@ def build_manuscript_docx(out_path: str):
 
     h1("References")
     refs = [
-        "1. Ministry of Agriculture & Farmers Welfare, Government of India. (2016). Manual for Drought Management. New Delhi.",
-        "2. Svoboda, M., LeComte, D., Hayes, M., Heim, R., et al. (2002). The Drought Monitor. Bulletin of the American Meteorological Society, 83(8), 1181-1190.",
-        "3. Kogan, F. N. (1995). Application of vegetation index and brightness temperature for drought detection. Advances in Space Research, 15(11), 91-100.",
-        "4. McKee, T. B., Doesken, N. J., & Kleist, J. (1993). The relationship of drought frequency and duration to time scales. Proc. 8th Conf. Applied Climatology, 17(22), 179-183.",
-        "5. Drusch, M., Del Bello, U., Carlier, S., et al. (2012). Sentinel-2: ESA's optical high-resolution mission for GMES operational services. Remote Sensing of Environment, 120, 25-36.",
-        "6. Torres, R., Snoeij, P., Geudtner, D., et al. (2012). GMES Sentinel-1 mission. Remote Sensing of Environment, 120, 9-24.",
-        "7. Funk, C., Peterson, P., Landsfeld, M., et al. (2015). The climate hazards infrared precipitation with stations—a new environmental record for monitoring extremes. Scientific Data, 2(1), 150066.",
-        "8. Reichle, R., De Lannoy, G., Koster, R., Crow, W., Kimball, J., Liu, Q., & Bechtold, M. (2025). SMAP L4 Global 3-hourly 9 km EASE-Grid Surface and Root Zone Soil Moisture Geophysical Data, Version 8. NASA NSIDC DAAC. https://doi.org/10.5067/T5RUATAQREF8",
-        "9. Gorelick, N., Hancher, M., Dixon, M., et al. (2017). Google Earth Engine: Planetary-scale geospatial analysis for everyone. Remote Sensing of Environment, 202, 18-27.",
-        "10. Didan, K. (2021). MODIS/Terra Vegetation Indices 16-Day L3 Global 500m SIN Grid V061 (MOD13A1). NASA EOSDIS LP DAAC.",
-        "11. Huffman, G. J., Stocker, E. F., Bolvin, D. T., Nelkin, E. J., & Tan, J. (2023). GPM IMERG Final Precipitation L3 Half Hourly 0.1 degree x 0.1 degree V07. NASA GES DISC. https://doi.org/10.5067/GPM/IMERG/3B-HH/07",
-        "12. Zanaga, D., Van De Kerchove, R., Daems, D., et al. (2022). ESA WorldCover 10 m 2021 v200. Zenodo. https://doi.org/10.5281/zenodo.7254221",
+        "Didan, K. (2021). MODIS/Terra Vegetation Indices 16-Day L3 Global 500m SIN Grid V061 (MOD13A1). NASA EOSDIS LP DAAC.",
+        "Drusch, M., Del Bello, U., Carlier, S., et al. (2012). Sentinel-2: ESA's optical high-resolution mission for GMES operational services. Remote Sensing of Environment, 120, 25-36.",
+        "Funk, C., Peterson, P., Landsfeld, M., et al. (2015). The climate hazards infrared precipitation with stations—a new environmental record for monitoring extremes. Scientific Data, 2(1), 150066.",
+        "Gorelick, N., Hancher, M., Dixon, M., et al. (2017). Google Earth Engine: Planetary-scale geospatial analysis for everyone. Remote Sensing of Environment, 202, 18-27.",
+        "Huffman, G. J., Stocker, E. F., Bolvin, D. T., Nelkin, E. J., & Tan, J. (2023). GPM IMERG Final Precipitation L3 Half Hourly 0.1 degree x 0.1 degree V07. NASA GES DISC. https://doi.org/10.5067/GPM/IMERG/3B-HH/07",
+        "Kogan, F. N. (1995). Application of vegetation index and brightness temperature for drought detection. Advances in Space Research, 15(11), 91-100.",
+        "McKee, T. B., Doesken, N. J., & Kleist, J. (1993). The relationship of drought frequency and duration to time scales. Proc. 8th Conf. Applied Climatology, 17(22), 179-183.",
+        "Ministry of Agriculture & Farmers Welfare, Government of India. (2016). Manual for Drought Management. New Delhi.",
+        "Reichle, R., De Lannoy, G., Koster, R., Crow, W., Kimball, J., Liu, Q., & Bechtold, M. (2025). SMAP L4 Global 3-hourly 9 km EASE-Grid Surface and Root Zone Soil Moisture Geophysical Data, Version 8. NASA NSIDC DAAC. https://doi.org/10.5067/T5RUATAQREF8",
+        "Svoboda, M., LeComte, D., Hayes, M., Heim, R., et al. (2002). The Drought Monitor. Bulletin of the American Meteorological Society, 83(8), 1181-1190.",
+        "Torres, R., Snoeij, P., Geudtner, D., et al. (2012). GMES Sentinel-1 mission. Remote Sensing of Environment, 120, 9-24.",
+        "Zanaga, D., Van De Kerchove, R., Daems, D., et al. (2022). ESA WorldCover 10 m 2021 v200. Zenodo. https://doi.org/10.5281/zenodo.7254221",
     ]
     for r in refs:
         p = doc.add_paragraph(r)
@@ -708,26 +713,28 @@ def build_cover_letter_docx(out_path: str):
     doc.add_paragraph(
         "Date: December 13, 2026\n"
         "To: The Editor-in-Chief,\n"
-        "[Target Wiley Journal — e.g., Irrigation and Drainage / International Journal of Climatology / Hydrological Processes (Subscription Track)]\n"
-        "Subject: Submission of Original Research Article — \"DroughtVision\""
+        "Irrigation and Drainage (John Wiley & Sons / International Commission on Irrigation and Drainage)\n"
+        "Subject: Submission of Research Article — \"Multi-Source Earth Observation and Trigger-Gated Hydrological Fusion for Operational Sub-District Drought Monitoring in Semi-Arid Maharashtra\""
     ).bold = True
 
     doc.add_paragraph("Dear Editor-in-Chief,")
     doc.add_paragraph(
-        "Please find enclosed our original research manuscript titled \"Multi-Source Earth Observation and Trigger-Gated Hydrological Fusion for "
-        "Operational Sub-District Drought Monitoring in Semi-Arid Maharashtra\" for consideration as a Research Article."
+        "Please find enclosed our original Research Article titled \"Multi-Source Earth Observation and Trigger-Gated Hydrological Fusion for "
+        "Operational Sub-District Drought Monitoring in Semi-Arid Maharashtra\" for consideration in Irrigation and Drainage (Subscription Track)."
     )
     doc.add_paragraph(
-        "Operational drought monitoring across monsoon rain-shadow regions faces severe errors from coastal/canal optical false alarms, monsoon "
-        "cloud persistence, and break-monsoon dry spells missed by seasonal rainfall sums. Our work unifies Sentinel-2 VCI, Sentinel-1 SAR cloud "
-        "recovery (14.49% statewide; 36.99% during cloudy Kharif 2018), MODIS spatial aridity, WMO 30-year CHIRPS SPI with smooth dry-season "
-        "Kharif carryover, and NASA SMAP L4 wetness under an operational Trigger-1 hydrological gate."
+        "A persistent challenge for agricultural water managers and irrigation authorities across monsoonal basins is separating true rainfed crop "
+        "drought from irrigated canal-command vigor and coastal vegetation anomalies, while also capturing mid-monsoon dry spells missed by seasonal "
+        "rainfall totals. Our study introduces an operational Google Earth Engine framework combining Sentinel-2 VCI with Sentinel-1 SAR cloud "
+        "recovery (14.49% statewide; 36.99% during cloudy Kharif 2018), MODIS spatial aridity, WMO 30-year CHIRPS SPI with smooth dry-season Kharif "
+        "carryover, and NASA SMAP L4 soil wetness under an operational Trigger-1 hydrological gate."
     )
     doc.add_paragraph(
-        "Evaluated without circular label leakage against statutory Government of Maharashtra drought declarations across Kharif 2018, 2021, and "
-        "2023 (N = 102 district-years; N = 1,053 taluka-years), the proposed framework achieves a district ROC-AUC of 0.9096 and taluka ROC-AUC "
-        "of 0.8555, outperforming Optical-Only baselines (ROC-AUC = 0.5447; McNemar p < 0.0001) while explaining break-monsoon crop stress during "
-        "Kharif 2023 despite near-normal seasonal rainfall totals."
+        "Validated without circular label leakage against statutory Government of Maharashtra drought declarations across Kharif 2018, 2021, and 2023 "
+        "(N = 102 district-years; N = 1,053 taluka-years across 351 sub-district talukas calibrated by agro-climatic zone, irrigation coverage, "
+        "groundwater status, and WRD feeder dam storage), the framework achieves a district ROC-AUC of 0.9096 and taluka ROC-AUC of 0.8555 while "
+        "cutting canal-irrigated command false-alarm rates fourfold from 71.91% to 17.98% (McNemar p < 0.0001 vs. Optical-Only). All code streams "
+        "are globally transferable to other semi-arid irrigated basins."
     )
     doc.add_paragraph(
         "I confirm that this manuscript is original, has not been published previously, and is not under consideration elsewhere. "
