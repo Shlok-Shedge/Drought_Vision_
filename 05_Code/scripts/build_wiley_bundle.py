@@ -297,7 +297,7 @@ A spatially held-out `MultispectralUNet` trained on `12` real Sentinel-2 `128×1
 
 ## Statements & Declarations
 
-* **Acknowledgements:** The author gratefully acknowledges **Mani Reddy** for constant moral support and encouragement throughout project development, **Prof. Pankaj Deshpande** for encouraging scholarly publication during project evaluation, and the **Department of Artificial Intelligence and Data Science, K. J. Somaiya Institute of Technology, Mumbai**.
+* **Acknowledgements:** The author gratefully acknowledges **Mani Reddy** for valuable collaborative discussions during initial project scoping, literature review, and satellite dataset exploration, as well as sustained support throughout development; **Prof. Pankaj Deshpande** for encouraging scholarly publication during the project evaluation; and the **Department of Artificial Intelligence and Data Science, K. J. Somaiya Institute of Technology, Mumbai**.
 * **CRediT Author Contributions:** **Shlok Shedge:** Conceptualization, Methodology, Software, Validation, Formal analysis, Visualization, Writing – original draft, Writing – review & editing.
 * **Funding Statement:** This research received no specific grant from any funding agency in the public, commercial, or not-for-profit sectors.
 * **Conflict of Interest:** The author declares no conflicts of interest.
@@ -658,7 +658,12 @@ def build_manuscript_docx(out_path: str):
     )
 
     h1("Statements and Declarations")
-    doc.add_paragraph("Acknowledgements: The author gratefully acknowledges Mani Reddy for constant moral support and encouragement throughout project development, Prof. Pankaj Deshpande for encouraging scholarly publication during project evaluation, and the Department of Artificial Intelligence and Data Science, K. J. Somaiya Institute of Technology, Mumbai.")
+    doc.add_paragraph(
+        "Acknowledgements: The author gratefully acknowledges Mani Reddy for valuable collaborative discussions during initial project scoping, "
+        "literature review, and satellite dataset exploration, as well as sustained support throughout development; Prof. Pankaj Deshpande for "
+        "encouraging scholarly publication during the project evaluation; and the Department of Artificial Intelligence and Data Science, "
+        "K. J. Somaiya Institute of Technology, Mumbai."
+    )
     doc.add_paragraph("CRediT Author Contributions: Shlok Shedge — Conceptualization, Methodology, Software, Validation, Formal analysis, Visualization, Writing – original draft, Writing – review & editing.")
     doc.add_paragraph("Funding: This research received no external grant from public, commercial, or not-for-profit funding agencies.")
     doc.add_paragraph("Conflict of Interest: The author declares no conflict of interest.")
