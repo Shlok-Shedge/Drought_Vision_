@@ -20,3 +20,6 @@ ThermoScope_Poster.pdf
 _poster_src.html
 _onepage_src.html
 _*.png
+
+# Private journal submission proof PDF (contains internal Wiley Submission ID)
+06_Research_Paper/*_Submission_Proof.pdf
