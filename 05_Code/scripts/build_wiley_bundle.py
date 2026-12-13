@@ -301,7 +301,7 @@ A spatially held-out `MultispectralUNet` trained on `12` real Sentinel-2 `128×1
 * **CRediT Author Contributions:** **Shlok Shedge:** Conceptualization, Methodology, Software, Validation, Formal analysis, Visualization, Writing – original draft, Writing – review & editing.
 * **Funding Statement:** This research received no specific grant from any funding agency in the public, commercial, or not-for-profit sectors.
 * **Conflict of Interest:** The author declares no conflicts of interest.
-* **Data & Code Availability:** All satellite collections are publicly accessible in Google Earth Engine (`COPERNICUS/S2_SR_HARMONIZED`, `COPERNICUS/S1_GRD`, `MODIS/061/MOD13A1`, `UCSB-CHG/CHIRPS/DAILY`, `NASA/GPM_L3/IMERG_V07`, `NASA/SMAP/SPL4SMGP/008`, `ESA/WorldCover/v200`). Full reproducible pipelines, hindcast evaluation tables (`cache/wiley_eval_benchmarks.json`), and 300-DPI figures are archived openly at https://github.com/Shlok-Shedge/Drought_Vision_ (`CITATION.cff` included; Zenodo DOI to be linked upon `v1.0.0` archival release).
+* **Data & Code Availability:** All satellite collections are publicly accessible in Google Earth Engine (`COPERNICUS/S2_SR_HARMONIZED`, `COPERNICUS/S1_GRD`, `MODIS/061/MOD13A1`, `UCSB-CHG/CHIRPS/DAILY`, `NASA/GPM_L3/IMERG_V07`, `NASA/SMAP/SPL4SMGP/008`, `ESA/WorldCover/v200`). Full reproducible pipelines, hindcast evaluation tables (`cache/wiley_eval_benchmarks.json`), and 300-DPI figures are archived openly at https://github.com/Shlok-Shedge/Drought_Vision_ and permanently preserved on Zenodo (`v1.0.0`, DOI: https://doi.org/10.5281/zenodo.25160081; `CITATION.cff` included).
 
 ---
 
@@ -667,7 +667,7 @@ def build_manuscript_docx(out_path: str):
     doc.add_paragraph("CRediT Author Contributions: Shlok Shedge — Conceptualization, Methodology, Software, Validation, Formal analysis, Visualization, Writing – original draft, Writing – review & editing.")
     doc.add_paragraph("Funding: This research received no external grant from public, commercial, or not-for-profit funding agencies.")
     doc.add_paragraph("Conflict of Interest: The author declares no conflict of interest.")
-    doc.add_paragraph("Data and Code Availability: Satellite archives are hosted on Google Earth Engine. Reproducible benchmark and pipeline scripts are maintained openly at https://github.com/Shlok-Shedge/Drought_Vision_ (CITATION.cff included; Zenodo DOI to be linked upon v1.0.0 archival release).")
+    doc.add_paragraph("Data and Code Availability: Satellite archives are hosted on Google Earth Engine. Reproducible benchmark and pipeline scripts are maintained openly at https://github.com/Shlok-Shedge/Drought_Vision_ and permanently archived on Zenodo (v1.0.0, DOI: https://doi.org/10.5281/zenodo.25160081; CITATION.cff included).")
 
     h1("References")
     refs = [
@@ -731,6 +731,8 @@ def build_cover_letter_docx(out_path: str):
     )
     doc.add_paragraph(
         "I confirm that this manuscript is original, has not been published previously, and is not under consideration elsewhere. "
+        "All source code, evaluation benchmarks, and reproducible pipelines are openly archived on GitHub and Zenodo "
+        "(DOI: https://doi.org/10.5281/zenodo.25160081). "
         "As sole author, I approve the final manuscript and declare no conflicts of interest."
     )
     doc.add_paragraph(

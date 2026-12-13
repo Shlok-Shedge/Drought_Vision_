@@ -1,5 +1,11 @@
 # DroughtVision AI — PBL Mini Project Lab-I Submission (Group No. 16)
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25160081.svg)](https://doi.org/10.5281/zenodo.25160081)
+[![ORCID](https://img.shields.io/badge/ORCID-0009--0008--6806--3442-A6CE39?logo=orcid&logoColor=white)](https://orcid.org/0009-0008-6806-3442)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
+> **Archival Zenodo Release (`v1.0.0`):** `https://doi.org/10.5281/zenodo.25160081` · See [`CITATION.cff`](CITATION.cff) and [`NOTICE`](NOTICE) for citation & authorship attribution.
+
 **Department of Artificial Intelligence and Data Science**  
 **K. J. Somaiya Institute of Technology, Sion, Mumbai 400022**  
 *(An Autonomous Institute Permanently Affiliated to University of Mumbai • AY 2026–27)*

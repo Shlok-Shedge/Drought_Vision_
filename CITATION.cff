@@ -6,6 +6,8 @@ version: "1.0.0"
 date-released: "2026-12-13"
 license: "MIT"
 repository-code: "https://github.com/Shlok-Shedge/Drought_Vision_"
+doi: "10.5281/zenodo.25160081"
+url: "https://doi.org/10.5281/zenodo.25160081"
 authors:
   - family-names: "Shedge"
     given-names: "Shlok"
