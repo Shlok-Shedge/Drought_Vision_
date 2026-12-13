@@ -708,7 +708,7 @@ def build_cover_letter_docx(out_path: str):
     doc.add_paragraph(
         "Date: December 13, 2026\n"
         "To: The Editor-in-Chief,\n"
-        "[Target Wiley Journal — e.g., Meteorological Applications / International Journal of Climatology (Subscription/Hybrid Track)]\n"
+        "[Target Wiley Journal — e.g., Irrigation and Drainage / International Journal of Climatology / Hydrological Processes (Subscription Track)]\n"
         "Subject: Submission of Original Research Article — \"DroughtVision\""
     ).bold = True
 
