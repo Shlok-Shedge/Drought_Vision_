@@ -3,10 +3,9 @@
 **Running Title:** Trigger-Gated Multi-Sensor Drought Monitoring in Maharashtra
 
 **Author:** Shlok Shedge¹,* (`ORCID: https://orcid.org/0009-0008-6806-3442`)  
-**Optional Co-Author Placeholder (only if reviewing/editing):** [Prof. Co-Author Name, Department, Institution]
 
-¹ [Department of Computer Engineering / Information Technology], Somaiya Vidyavihar, Mumbai, Maharashtra, India  
-*Corresponding Author: `shlok.shedge@somaiya.edu`
+¹ Department of Artificial Intelligence and Data Science, K. J. Somaiya Institute of Technology, Sion, Mumbai 400022, Maharashtra, India  
+*Corresponding Author: `shlokshedge03@gmail.com` (`shlok.shedge@somaiya.edu`)
 
 ---
 
@@ -37,17 +36,17 @@ To resolve these four operational failure modes simultaneously, we develop, depl
 ## 2. Study Area & Data Sources
 
 ### 2.1 Study Domain
-We analyze all **34 administrative units** of Maharashtra (combining Mumbai City and Mumbai Suburban into a unified coastal urban reference; `358` talukas total) across agro-climatic regimes spanning the humid Konkan coast (`Mumbai`, `Thane`, `Raigad`, `Ratnagiri`, `Sindhudurg`), the Western Ghats transition (`Pune`, `Satara`, `Sangli`, `Kolhapur`, `Nashik`), the chronically semi-arid Desh/Marathwada scarcity belt (`Ahilyanagar`, `Solapur`, `Beed`, `Dharashiv`, `Jalna`, `Latur`, `Parbhani`, `Hingoli`, `Chhatrapati Sambhajinagar`), and eastern Vidarbha (`Yavatmal`, `Gadchiroli`, `Nagpur`, etc.).
+We analyze all **34 administrative evaluation units** of Maharashtra (36 catalog district entries uniting Mumbai City and Mumbai Suburban into one coastal urban reference; `359` total cataloged talukas, with `351` non-urban rural talukas evaluated across `1,053` taluka-years) across agro-climatic regimes spanning the humid Konkan coast (`Mumbai`, `Thane`, `Raigad`, `Ratnagiri`, `Sindhudurg`), the Western Ghats transition (`Pune`, `Satara`, `Sangli`, `Kolhapur`, `Nashik`), the chronically semi-arid Desh/Marathwada scarcity belt (`Ahilyanagar`, `Solapur`, `Beed`, `Dharashiv`, `Jalna`, `Latur`, `Parbhani`, `Hingoli`, `Chhatrapati Sambhajinagar`), and eastern Vidarbha (`Yavatmal`, `Gadchiroli`, `Nagpur`, etc.).
 
 ### 2.2 Multi-Sensor Satellite & Climatology Inputs
 
 | Indicator / Layer | Dataset (GEE Asset) | Native Resolution | Baseline / Reference | Role in Composite |
 |---|---|---|---|---|
-| **Temporal VCI** ($S_{\text{VCI}}$, `0.35`) | `COPERNICUS/S2_SR_HARMONIZED` (`B4, B8, SCL`) [5] | `10 m` (5-day) | Dynamic `target_year - 1` (floored `>= 2019`) | Crop vigor anomaly vs. multi-year `p5–p95` spread [3] |
+| **Temporal VCI** ($S_{\text{VCI}}$, `0.35`) | `COPERNICUS/S2_SR_HARMONIZED` (`B4, B8, SCL`) [5] | `10 m` (5-day) | Dynamic `[max(2019, t-6), t-1]` (`2020–2025` for `2026`) | Crop vigor anomaly vs. multi-year `p5–p95` spread [3] |
 | **Cloud-Gap Backup** | `COPERNICUS/S1_GRD` (`IW`, `VV` dB) [6] | `10 m` | Concurrent target window (`-7` to `-18 dB`) | Fills persistent monsoon cloud gaps in Sentinel-2 |
 | **Spatial Aridity** ($S_{\text{sp}}$, `0.25`) | `MODIS/061/MOD13A1` (`SummaryQA <= 1`) [10] | `500 m` (16-day) | Regional `NDVI` threshold `(0.58 - NDVI) / 0.40` | Separates semi-arid plains from lush Ghats |
 | **Meteorological SPI** ($S_{\text{rain}}$, `0.25`) | `UCSB-CHG/CHIRPS/DAILY` [7] + `NASA/GPM_L3/IMERG_V07` [11] | `0.05°` / `0.1°` | **WMO 30-Year (`1991–2020`)** climatology [4] | Primary Trigger-1 rainfall deficit signal |
-| **Soil Moisture** ($S_{\text{soil}}$, `0.15`) | `NASA/SMAP/SPL4SMGP/008` (`sm_surface_wetness`) [8] | `9 km` (3-hourly) | Dynamic `target_year - 1` calendar window mean | Surface moisture response during break monsoons |
+| **Soil Moisture** ($S_{\text{soil}}$, `0.15`) | `NASA/SMAP/SPL4SMGP/008` (`sm_surface_wetness`) [8] | `9 km` (3-hourly) | Dynamic `[max(2019, t-6), t-1]` calendar mean | Surface moisture response during break monsoons |
 | **Land Cover Mask** | `ESA/WorldCover/v200` [12] | `10 m` | Built-up (`50`), Water (`80`), Snow (`70`) excl. | Prevents urban concrete/reservoir false alarms |
 
 ### 2.3 Statutory Validation Ground Truth
@@ -83,6 +82,10 @@ $$S_{\text{rain}}^{\text{roll}} = (1 - \alpha_{\text{wet}})\,S_{\text{rain}}^{\t
 
 Aligned with *Manual Trigger 1* [1], abundant precipitation damps false vegetation anomalies via:
 $$g_{\text{rf}} = \text{clip}\left(\frac{S_{\text{rain}}}{0.25},\; 0.20,\; 1.0\right), \qquad D_{\text{score}} = \left(0.35\,S_{\text{VCI}} + 0.25\,S_{\text{sp}} + 0.25\,S_{\text{rain}} + 0.15\,S_{\text{soil}}\right) \cdot g_{\text{rf}} \cdot M_{\text{veg}}.$$
+
+### 3.3 Sub-District Hydro-Zone Downscaling
+To resolve intra-district rainfall-shadow gradients and irrigated canal corridors across `359` cataloged talukas, district composite scores $D_{\text{score}}$ are modulated down to constituent talukas via agro-climatic zone multipliers ($f_{\text{zone}} \in [0.35, 1.45]$ across urban, Sahyadri crest, canal-command, plains, and chronic rain-shadow belts), irrigation coverage buffering $B_{\text{irrig}} = (\text{irrig}\% - 35) \times 0.002$, GSDA groundwater status adjustments ($\Delta_{\text{GW}} = +0.08$ for over-exploited belts vs. $-0.05$ for safe aquifers), and Water Resources Department (WRD) feeder reservoir storage adjustments ($\Delta_{\text{WRD}} = \pm 0.04$ for command talukas below `35%` or above `75%` live storage):
+$$S_{\text{taluka}} = \text{clip}\big(D_{\text{score}} \cdot f_{\text{zone}} - B_{\text{irrig}} + \Delta_{\text{GW}} + \Delta_{\text{WRD}},\; 0,\; 0.99\big).$$
 
 ---
 
@@ -159,10 +162,11 @@ A spatially held-out `MultispectralUNet` trained on `12` real Sentinel-2 `128×1
 
 ## Statements & Declarations
 
+* **Acknowledgements:** The author gratefully acknowledges **Mani Reddy** for constant moral support and encouragement throughout project development, **Prof. Pankaj Deshpande** for encouraging scholarly publication during project evaluation, and the **Department of Artificial Intelligence and Data Science, K. J. Somaiya Institute of Technology, Mumbai**.
 * **CRediT Author Contributions:** **Shlok Shedge:** Conceptualization, Methodology, Software, Validation, Formal analysis, Visualization, Writing – original draft, Writing – review & editing.
 * **Funding Statement:** This research received no specific grant from any funding agency in the public, commercial, or not-for-profit sectors.
 * **Conflict of Interest:** The author declares no conflicts of interest.
-* **Data & Code Availability:** All satellite collections are publicly accessible in Google Earth Engine (`COPERNICUS/S2_SR_HARMONIZED`, `COPERNICUS/S1_GRD`, `MODIS/061/MOD13A1`, `UCSB-CHG/CHIRPS/DAILY`, `NASA/GPM_L3/IMERG_V07`, `NASA/SMAP/SPL4SMGP/008`, `ESA/WorldCover/v200`). Processing pipelines, hindcast evaluation tables (`cache/wiley_eval_benchmarks.json`), and 300-DPI figures are maintained in the project repository (`scripts/evaluate_wiley_benchmarks.py`, `src/gee_pipeline.py`).
+* **Data & Code Availability:** All satellite collections are publicly accessible in Google Earth Engine (`COPERNICUS/S2_SR_HARMONIZED`, `COPERNICUS/S1_GRD`, `MODIS/061/MOD13A1`, `UCSB-CHG/CHIRPS/DAILY`, `NASA/GPM_L3/IMERG_V07`, `NASA/SMAP/SPL4SMGP/008`, `ESA/WorldCover/v200`). Full reproducible pipelines, hindcast evaluation tables (`cache/wiley_eval_benchmarks.json`), and 300-DPI figures are archived openly at https://github.com/Shlok-Shedge/Drought_Vision_ (`CITATION.cff` included; Zenodo DOI to be linked upon `v1.0.0` archival release).
 
 ---
 

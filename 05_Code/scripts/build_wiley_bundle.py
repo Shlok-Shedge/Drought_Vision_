@@ -72,7 +72,7 @@ def build_architecture_figure(out_path: str):
 
     # Left Column: Satellite & Climatology Streams
     inputs = [
-        (0.25, 4.95, "Sentinel-2 SR (10 m)", "B4, B8, SCL Mask · W = 0.35\nVCI vs. Dynamic (target_yr - 1)", "#ecfdf5", "#059669", "#065f46"),
+        (0.25, 4.95, "Sentinel-2 SR (10 m)", "B4, B8, SCL Mask · W = 0.35\nVCI vs. Dynamic [t-6, t-1] Window", "#ecfdf5", "#059669", "#065f46"),
         (0.25, 3.85, "Sentinel-1 C-Band SAR (10 m)", "IW VV (dB) Backup · 14.5% Mean\n(37.0% Kharif 2018 Cloud Recovery)", "#f0fdfa", "#0d9488", "#115e59"),
         (0.25, 2.75, "MODIS MOD13A1 (500 m)", "SummaryQA <= 1 · W = 0.25\nRegional Spatial Aridity Index", "#fefce8", "#ca8a04", "#713f12"),
         (0.25, 1.65, "CHIRPS Daily + IMERG V07", "0.05° WMO 1991-2020 SPI · W = 0.25\n30-Yr Climatology & 10-Yr StdDev", "#eff6ff", "#2563eb", "#1e3a8a"),
@@ -110,7 +110,7 @@ def build_architecture_figure(out_path: str):
 
     box(8.30, 0.85, 3.55, 1.30,
         "Decision-Support Deliverables",
-        "3D Isometric + Clipped 2D GEE Heatmaps\n358-Taluka Priority Tables (WRD / GSDA)\nStatutory Relief Memorandums (PDF / HTML)",
+        "3D Isometric + Clipped 2D GEE Heatmaps\n359-Taluka Priority Tables (WRD / GSDA)\nStatutory Relief Memorandums (PDF / HTML)",
         fc="#fafaf9", ec="#475569", title_col="#0f172a")
 
     # Clean non-crossing orthogonal/direct routing
@@ -138,10 +138,9 @@ MANUSCRIPT_MD = r"""# Multi-Source Earth Observation and Trigger-Gated Hydrologi
 **Running Title:** Trigger-Gated Multi-Sensor Drought Monitoring in Maharashtra
 
 **Author:** Shlok Shedge¹,* (`ORCID: https://orcid.org/0009-0008-6806-3442`)  
-**Optional Co-Author Placeholder (only if reviewing/editing):** [Prof. Co-Author Name, Department, Institution]
 
-¹ [Department of Computer Engineering / Information Technology], Somaiya Vidyavihar, Mumbai, Maharashtra, India  
-*Corresponding Author: `shlok.shedge@somaiya.edu`
+¹ Department of Artificial Intelligence and Data Science, K. J. Somaiya Institute of Technology, Sion, Mumbai 400022, Maharashtra, India  
+*Corresponding Author: `shlokshedge03@gmail.com` (`shlok.shedge@somaiya.edu`)
 
 ---
 
@@ -172,17 +171,17 @@ To resolve these four operational failure modes simultaneously, we develop, depl
 ## 2. Study Area & Data Sources
 
 ### 2.1 Study Domain
-We analyze all **34 administrative units** of Maharashtra (combining Mumbai City and Mumbai Suburban into a unified coastal urban reference; `358` talukas total) across agro-climatic regimes spanning the humid Konkan coast (`Mumbai`, `Thane`, `Raigad`, `Ratnagiri`, `Sindhudurg`), the Western Ghats transition (`Pune`, `Satara`, `Sangli`, `Kolhapur`, `Nashik`), the chronically semi-arid Desh/Marathwada scarcity belt (`Ahilyanagar`, `Solapur`, `Beed`, `Dharashiv`, `Jalna`, `Latur`, `Parbhani`, `Hingoli`, `Chhatrapati Sambhajinagar`), and eastern Vidarbha (`Yavatmal`, `Gadchiroli`, `Nagpur`, etc.).
+We analyze all **34 administrative evaluation units** of Maharashtra (36 catalog district entries uniting Mumbai City and Mumbai Suburban into one coastal urban reference; `359` total cataloged talukas, with `351` non-urban rural talukas evaluated across `1,053` taluka-years) across agro-climatic regimes spanning the humid Konkan coast (`Mumbai`, `Thane`, `Raigad`, `Ratnagiri`, `Sindhudurg`), the Western Ghats transition (`Pune`, `Satara`, `Sangli`, `Kolhapur`, `Nashik`), the chronically semi-arid Desh/Marathwada scarcity belt (`Ahilyanagar`, `Solapur`, `Beed`, `Dharashiv`, `Jalna`, `Latur`, `Parbhani`, `Hingoli`, `Chhatrapati Sambhajinagar`), and eastern Vidarbha (`Yavatmal`, `Gadchiroli`, `Nagpur`, etc.).
 
 ### 2.2 Multi-Sensor Satellite & Climatology Inputs
 
 | Indicator / Layer | Dataset (GEE Asset) | Native Resolution | Baseline / Reference | Role in Composite |
 |---|---|---|---|---|
-| **Temporal VCI** ($S_{\text{VCI}}$, `0.35`) | `COPERNICUS/S2_SR_HARMONIZED` (`B4, B8, SCL`) [5] | `10 m` (5-day) | Dynamic `target_year - 1` (floored `>= 2019`) | Crop vigor anomaly vs. multi-year `p5–p95` spread [3] |
+| **Temporal VCI** ($S_{\text{VCI}}$, `0.35`) | `COPERNICUS/S2_SR_HARMONIZED` (`B4, B8, SCL`) [5] | `10 m` (5-day) | Dynamic `[max(2019, t-6), t-1]` (`2020–2025` for `2026`) | Crop vigor anomaly vs. multi-year `p5–p95` spread [3] |
 | **Cloud-Gap Backup** | `COPERNICUS/S1_GRD` (`IW`, `VV` dB) [6] | `10 m` | Concurrent target window (`-7` to `-18 dB`) | Fills persistent monsoon cloud gaps in Sentinel-2 |
 | **Spatial Aridity** ($S_{\text{sp}}$, `0.25`) | `MODIS/061/MOD13A1` (`SummaryQA <= 1`) [10] | `500 m` (16-day) | Regional `NDVI` threshold `(0.58 - NDVI) / 0.40` | Separates semi-arid plains from lush Ghats |
 | **Meteorological SPI** ($S_{\text{rain}}$, `0.25`) | `UCSB-CHG/CHIRPS/DAILY` [7] + `NASA/GPM_L3/IMERG_V07` [11] | `0.05°` / `0.1°` | **WMO 30-Year (`1991–2020`)** climatology [4] | Primary Trigger-1 rainfall deficit signal |
-| **Soil Moisture** ($S_{\text{soil}}$, `0.15`) | `NASA/SMAP/SPL4SMGP/008` (`sm_surface_wetness`) [8] | `9 km` (3-hourly) | Dynamic `target_year - 1` calendar window mean | Surface moisture response during break monsoons |
+| **Soil Moisture** ($S_{\text{soil}}$, `0.15`) | `NASA/SMAP/SPL4SMGP/008` (`sm_surface_wetness`) [8] | `9 km` (3-hourly) | Dynamic `[max(2019, t-6), t-1]` calendar mean | Surface moisture response during break monsoons |
 | **Land Cover Mask** | `ESA/WorldCover/v200` [12] | `10 m` | Built-up (`50`), Water (`80`), Snow (`70`) excl. | Prevents urban concrete/reservoir false alarms |
 
 ### 2.3 Statutory Validation Ground Truth
@@ -218,6 +217,10 @@ $$S_{\text{rain}}^{\text{roll}} = (1 - \alpha_{\text{wet}})\,S_{\text{rain}}^{\t
 
 Aligned with *Manual Trigger 1* [1], abundant precipitation damps false vegetation anomalies via:
 $$g_{\text{rf}} = \text{clip}\left(\frac{S_{\text{rain}}}{0.25},\; 0.20,\; 1.0\right), \qquad D_{\text{score}} = \left(0.35\,S_{\text{VCI}} + 0.25\,S_{\text{sp}} + 0.25\,S_{\text{rain}} + 0.15\,S_{\text{soil}}\right) \cdot g_{\text{rf}} \cdot M_{\text{veg}}.$$
+
+### 3.3 Sub-District Hydro-Zone Downscaling
+To resolve intra-district rainfall-shadow gradients and irrigated canal corridors across `359` cataloged talukas, district composite scores $D_{\text{score}}$ are modulated down to constituent talukas via agro-climatic zone multipliers ($f_{\text{zone}} \in [0.35, 1.45]$ across urban, Sahyadri crest, canal-command, plains, and chronic rain-shadow belts), irrigation coverage buffering $B_{\text{irrig}} = (\text{irrig}\% - 35) \times 0.002$, GSDA groundwater status adjustments ($\Delta_{\text{GW}} = +0.08$ for over-exploited belts vs. $-0.05$ for safe aquifers), and Water Resources Department (WRD) feeder reservoir storage adjustments ($\Delta_{\text{WRD}} = \pm 0.04$ for command talukas below `35%` or above `75%` live storage):
+$$S_{\text{taluka}} = \text{clip}\big(D_{\text{score}} \cdot f_{\text{zone}} - B_{\text{irrig}} + \Delta_{\text{GW}} + \Delta_{\text{WRD}},\; 0,\; 0.99\big).$$
 
 ---
 
@@ -294,10 +297,11 @@ A spatially held-out `MultispectralUNet` trained on `12` real Sentinel-2 `128×1
 
 ## Statements & Declarations
 
+* **Acknowledgements:** The author gratefully acknowledges **Mani Reddy** for constant moral support and encouragement throughout project development, **Prof. Pankaj Deshpande** for encouraging scholarly publication during project evaluation, and the **Department of Artificial Intelligence and Data Science, K. J. Somaiya Institute of Technology, Mumbai**.
 * **CRediT Author Contributions:** **Shlok Shedge:** Conceptualization, Methodology, Software, Validation, Formal analysis, Visualization, Writing – original draft, Writing – review & editing.
 * **Funding Statement:** This research received no specific grant from any funding agency in the public, commercial, or not-for-profit sectors.
 * **Conflict of Interest:** The author declares no conflicts of interest.
-* **Data & Code Availability:** All satellite collections are publicly accessible in Google Earth Engine (`COPERNICUS/S2_SR_HARMONIZED`, `COPERNICUS/S1_GRD`, `MODIS/061/MOD13A1`, `UCSB-CHG/CHIRPS/DAILY`, `NASA/GPM_L3/IMERG_V07`, `NASA/SMAP/SPL4SMGP/008`, `ESA/WorldCover/v200`). Processing pipelines, hindcast evaluation tables (`cache/wiley_eval_benchmarks.json`), and 300-DPI figures are maintained in the project repository (`scripts/evaluate_wiley_benchmarks.py`, `src/gee_pipeline.py`).
+* **Data & Code Availability:** All satellite collections are publicly accessible in Google Earth Engine (`COPERNICUS/S2_SR_HARMONIZED`, `COPERNICUS/S1_GRD`, `MODIS/061/MOD13A1`, `UCSB-CHG/CHIRPS/DAILY`, `NASA/GPM_L3/IMERG_V07`, `NASA/SMAP/SPL4SMGP/008`, `ESA/WorldCover/v200`). Full reproducible pipelines, hindcast evaluation tables (`cache/wiley_eval_benchmarks.json`), and 300-DPI figures are archived openly at https://github.com/Shlok-Shedge/Drought_Vision_ (`CITATION.cff` included; Zenodo DOI to be linked upon `v1.0.0` archival release).
 
 ---
 
@@ -436,9 +440,8 @@ def build_manuscript_docx(out_path: str):
     au = doc.add_paragraph()
     au.add_run("Author: ").bold = True
     au.add_run("Shlok Shedge¹,* (ORCID: https://orcid.org/0009-0008-6806-3442)\n")
-    au.add_run("[Optional Co-Author Placeholder — add ONLY if co-author actively reviewed/edited this manuscript]\n").italic = True
-    au.add_run("¹ [Department of Computer Engineering / IT], Somaiya Vidyavihar, Mumbai, Maharashtra, India\n")
-    au.add_run("*Corresponding Author: shlok.shedge@somaiya.edu")
+    au.add_run("¹ Department of Artificial Intelligence and Data Science, K. J. Somaiya Institute of Technology, Sion, Mumbai 400022, Maharashtra, India\n")
+    au.add_run("*Corresponding Author: shlokshedge03@gmail.com (Institutional: shlok.shedge@somaiya.edu)")
 
     # Abstract
     h1("Abstract")
@@ -493,7 +496,8 @@ def build_manuscript_docx(out_path: str):
     h1("2. Study Area and Data Sources")
     h2("2.1 Study Domain")
     doc.add_paragraph(
-        "We evaluate all 34 administrative units of Maharashtra (Mumbai City and Suburban unified; 358 talukas total) across coastal Konkan, "
+        "We evaluate all 34 administrative units of Maharashtra (36 catalog district entries uniting Mumbai City and Suburban; "
+        "359 total cataloged talukas, with 351 non-urban rural talukas evaluated across 1,053 taluka-years) across coastal Konkan, "
         "the Western Ghats transition, the Desh/Marathwada scarcity plateau, and Vidarbha."
     )
     h2("2.2 Multi-Sensor Satellite and Climatology Inputs")
@@ -501,12 +505,12 @@ def build_manuscript_docx(out_path: str):
         doc,
         ["Indicator (Weight)", "GEE Asset", "Resolution", "Baseline / Reference", "Role"],
         [
-            ["Temporal VCI (0.35)", "COPERNICUS/S2_SR_HARMONIZED [5]", "10 m", "Dynamic (target_yr - 1), floor 2019", "Canopy anomaly vs. p5-p95 [3]"],
+            ["Temporal VCI (0.35)", "COPERNICUS/S2_SR_HARMONIZED [5]", "10 m", "Dynamic [max(2019, t-6), t-1]", "Canopy anomaly vs. p5-p95 [3]"],
             ["Cloud Backup (SAR)", "COPERNICUS/S1_GRD (IW VV) [6]", "10 m", "Concurrent (-7 to -18 dB)", "Recovers persistent monsoon cloud gaps"],
             ["Spatial Aridity (0.25)", "MODIS/061/MOD13A1 [10]", "500 m", "(0.58 - NDVI) / 0.40", "Separates semi-arid plains from Ghats"],
             ["Rainfall SPI (0.25)", "CHIRPS Daily [7] + IMERG V07 [11]", "0.05° / 0.1°", "WMO 30-Year (1991-2020) [4]", "Primary Trigger-1 deficit score"],
-            ["Soil Moisture (0.15)", "NASA/SMAP/SPL4SMGP/008 [8]", "9 km", "Dynamic same-calendar SMAP mean", "Detects break-monsoon soil drought"],
-            ["LULC Mask", "ESA/WorldCover/v200 [12]", "10 m", "Excludes Built-up (50), Water (80)", "Removes urban/water false flags"],
+            ["Soil Moisture (0.15)", "NASA/SMAP/SPL4SMGP/008 [8]", "9 km", "Dynamic [max(2019, t-6), t-1]", "Detects break-monsoon soil drought"],
+            ["LULC Mask", "ESA/WorldCover/v200 [12]", "10 m", "Excludes Built-up (50), Water (80), Snow (70)", "Removes urban/water false flags"],
         ],
         col_widths=[1.25, 1.85, 0.75, 1.45, 1.35],
     )
@@ -541,6 +545,13 @@ def build_manuscript_docx(out_path: str):
         "For rolling months, a smooth ramp alpha_wet = clip((mu_30 - 20)/80, 0, 1) eliminates discontinuous 20 mm Western Ghats box steps and blends "
         "dry months (Oct–May) with preceding Jun–Sep Kharif carryover. Mandatory Trigger 1 gates final risk via g_rf = clip(S_rain / 0.25, 0.20, 1.0) "
         "and D_score = (0.35 S_VCI + 0.25 S_sp + 0.25 S_rain + 0.15 S_soil) * g_rf * M_veg."
+    )
+    h2("3.3 Sub-District Hydro-Zone Downscaling")
+    doc.add_paragraph(
+        "To resolve intra-district rainfall-shadow gradients and canal corridors across 359 cataloged talukas, district composite scores D_score are "
+        "modulated by agro-climatic zone multipliers f_zone (0.35–1.45), irrigation coverage buffering B_irrig = (irrig% - 35) * 0.002, "
+        "GSDA groundwater depth adjustments (+0.08 over-exploited / -0.05 safe), and Water Resources Department (WRD) feeder dam storage adjustments "
+        "(+/-0.04 for command talukas below 35% or above 75% live storage): S_taluka = clip(D_score * f_zone - B_irrig + Delta_GW + Delta_WRD, 0, 0.99)."
     )
 
     # Section 4
@@ -647,10 +658,11 @@ def build_manuscript_docx(out_path: str):
     )
 
     h1("Statements and Declarations")
+    doc.add_paragraph("Acknowledgements: The author gratefully acknowledges Mani Reddy for constant moral support and encouragement throughout project development, Prof. Pankaj Deshpande for encouraging scholarly publication during project evaluation, and the Department of Artificial Intelligence and Data Science, K. J. Somaiya Institute of Technology, Mumbai.")
     doc.add_paragraph("CRediT Author Contributions: Shlok Shedge — Conceptualization, Methodology, Software, Validation, Formal analysis, Visualization, Writing – original draft, Writing – review & editing.")
     doc.add_paragraph("Funding: This research received no external grant from public, commercial, or not-for-profit funding agencies.")
     doc.add_paragraph("Conflict of Interest: The author declares no conflict of interest.")
-    doc.add_paragraph("Data and Code Availability: Satellite archives are hosted on Google Earth Engine. Reproducible benchmark and pipeline scripts are maintained in the repository (src/gee_pipeline.py, scripts/evaluate_wiley_benchmarks.py).")
+    doc.add_paragraph("Data and Code Availability: Satellite archives are hosted on Google Earth Engine. Reproducible benchmark and pipeline scripts are maintained openly at https://github.com/Shlok-Shedge/Drought_Vision_ (CITATION.cff included; Zenodo DOI to be linked upon v1.0.0 archival release).")
 
     h1("References")
     refs = [
@@ -673,6 +685,11 @@ def build_manuscript_docx(out_path: str):
         p.paragraph_format.first_line_indent = Inches(-0.25)
         p.paragraph_format.space_after = Pt(4)
 
+    cp = doc.core_properties
+    cp.author = "Shlok Shedge"
+    cp.last_modified_by = "Shlok Shedge (0009-0008-6806-3442)"
+    cp.identifier = "orcid:0009-0008-6806-3442"
+    cp.comments = "Creator: Shlok Shedge | ORCID: https://orcid.org/0009-0008-6806-3442 | Email: shlokshedge03@gmail.com"
     doc.save(out_path)
 
 
@@ -683,7 +700,12 @@ def build_cover_letter_docx(out_path: str):
     style.font.size = Pt(11.5)
     style.paragraph_format.line_spacing = 1.25
 
-    doc.add_paragraph("Date: December 10, 2026\nTo: The Editor-in-Chief,\n[Target Wiley Journal — e.g., Hydrological Processes / International Journal of Climatology]\nSubject: Submission of Original Research Article — \"DroughtVision\"").bold = True
+    doc.add_paragraph(
+        "Date: December 13, 2026\n"
+        "To: The Editor-in-Chief,\n"
+        "[Target Wiley Journal — e.g., Meteorological Applications / International Journal of Climatology (Subscription/Hybrid Track)]\n"
+        "Subject: Submission of Original Research Article — \"DroughtVision\""
+    ).bold = True
 
     doc.add_paragraph("Dear Editor-in-Chief,")
     doc.add_paragraph(
@@ -703,13 +725,19 @@ def build_cover_letter_docx(out_path: str):
         "Kharif 2023 despite near-normal seasonal rainfall totals."
     )
     doc.add_paragraph(
-        "We confirm that this manuscript is original, has not been published previously, and is not under consideration elsewhere. All authors "
-        "have approved the manuscript and declare no conflicts of interest."
+        "I confirm that this manuscript is original, has not been published previously, and is not under consideration elsewhere. "
+        "As sole author, I approve the final manuscript and declare no conflicts of interest."
     )
     doc.add_paragraph(
-        "Sincerely,\n\nShlok Shedge\n[Department of Computer Engineering / IT], Somaiya Vidyavihar, Mumbai, India\n"
-        "ORCID: https://orcid.org/0009-0008-6806-3442\nEmail: shlok.shedge@somaiya.edu"
+        "Sincerely,\n\nShlok Shedge\nDepartment of Artificial Intelligence and Data Science\n"
+        "K. J. Somaiya Institute of Technology, Sion, Mumbai 400022, India\n"
+        "ORCID: https://orcid.org/0009-0008-6806-3442\n"
+        "Email: shlokshedge03@gmail.com (Institutional: shlok.shedge@somaiya.edu)"
     )
+    cp = doc.core_properties
+    cp.author = "Shlok Shedge"
+    cp.last_modified_by = "Shlok Shedge (0009-0008-6806-3442)"
+    cp.identifier = "orcid:0009-0008-6806-3442"
     doc.save(out_path)
 
 
